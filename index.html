@@ -853,7 +853,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDx_FyS9STZFyRZdiJpYs-gweeCl84AMMiwZLmrSyWKqogVP-AyYvvRh_dPNmpQrgp/exec";
+    const SCRIPT_URL = "COLE_AQUI_A_URL_DO_SEU_GOOGLE_APPS_SCRIPT";
     const STORAGE_KEY = "conta_certa_historico_v2";
     const CONFIG_VIS_KEY = "conta_certa_visibilidade_v2";
     const THEME_KEY = "conta_certa_tema_v2";
@@ -2247,9 +2247,9 @@
       document.getElementById(`modalResp${num}`).value = sys.responsavel || "PRODUÇÃO";
       const found = buscarColaboradorPorMatricula(sys.matricula);
       const infoEl = document.getElementById(`modalColabInfo${num}`);
-      if (infoEl) {{
-        infoEl.textContent = found ? `(${{found.turno}}${{found.status !== "ATIVO" ? " • ⚠️ " + found.status : ""}})` : "";
-      }}
+      if (infoEl) {
+        infoEl.textContent = found ? `(${found.turno}${found.status !== "ATIVO" ? " • ⚠️ " + found.status : ""})` : "";
+      }
     }
 
     function alternarModoDualModal() {
