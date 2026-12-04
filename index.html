@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contagem Certa — Controle Diário de Ocorrências (20 Máquinas)</title>
+  <title>Contagem Certa — Controle Diário de Ocorrências (68 Máquinas)</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -17,9 +17,10 @@
       --ok: #10b981;
       --warn: #ef4444;
       --amber: #f59e0b;
+      --blue: #3b82f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1280px; margin: 0 auto; padding-bottom: 90px; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1380px; margin: 0 auto; padding-bottom: 95px; }
 
     header {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
@@ -34,11 +35,11 @@
       align-items: center;
       gap: 16px;
     }
-    .brand h1 { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand .tag { background: rgba(132, 204, 22, 0.15); color: var(--tuti-green-bright); border: 1px solid rgba(132, 204, 22, 0.4); font-size: 0.75rem; padding: 2px 10px; border-radius: 99px; }
     .brand p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
     input, select {
@@ -52,15 +53,15 @@
     }
     input:focus, select:focus { border-color: var(--tuti-green-bright); }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
     .tab-btn {
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 9px 18px;
+      padding: 9px 16px;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -85,53 +86,103 @@
     .kpi-card strong { font-size: 1.65rem; margin-top: 4px; display: block; }
     .kpi-card small { font-size: 0.76rem; color: var(--muted); }
 
-    /* Layout Fabril das 4 Áreas do Contagem Certa */
+    /* Layout Fabril das 5 Áreas */
     .areas-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
     }
     .area-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
     .area-header {
       background: var(--surface-2);
-      padding: 12px 16px;
+      padding: 11px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .area-header h2 { font-size: 1.05rem; font-weight: 700; color: var(--tuti-green-bright); }
-    .area-stats { font-size: 0.8rem; color: var(--muted); }
+    .area-header h2 { font-size: 1rem; font-weight: 700; color: var(--tuti-green-bright); }
+    .area-stats { font-size: 0.78rem; color: var(--muted); }
     .machines-grid {
-      padding: 14px;
+      padding: 12px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 9px;
     }
     .m-tile {
       border-radius: 10px;
-      padding: 12px 10px;
+      padding: 10px 8px;
       text-align: center;
       cursor: pointer;
       border: 1px solid rgba(255,255,255,0.12);
       transition: transform 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .m-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
-    .m-tile .m-code { font-weight: 800; font-size: 1.05rem; display: block; }
-    .m-tile .m-molde { font-size: 0.72rem; opacity: 0.85; display: block; margin-top: 2px; }
-    .m-tile .m-status { font-size: 0.72rem; font-weight: 700; display: block; margin-top: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.25); }
+    .m-tile .m-code { font-weight: 800; font-size: 1rem; display: block; }
+    .m-tile .m-molde { font-size: 0.7rem; opacity: 0.85; display: block; margin-top: 2px; }
+    .m-tile .m-status {
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: block;
+      margin-top: 6px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      background: rgba(0,0,0,0.3);
+      line-height: 1.2;
+      word-break: break-word;
+    }
 
     .st-ok { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #ecfdf5; }
-    .st-issue { background: rgba(239, 68, 68, 0.32); border-color: #ef4444; color: #fef2f2; }
-    .st-parada { background: rgba(100, 116, 139, 0.25); border-color: #64748b; color: #cbd5e1; opacity: 0.7; }
+    .st-issue { background: rgba(239, 68, 68, 0.34); border-color: #ef4444; color: #fef2f2; }
 
-    /* Checklist Table View */
-    .checklist-panel { display: none; }
+    /* Painel de Resumo das Ocorrências Negativas no Layout */
+    .issues-panel {
+      background: var(--surface);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-left: 5px solid var(--warn);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 10px;
+    }
+    .issues-panel h3 {
+      font-size: 1rem;
+      color: #fca5a5;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .issues-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 10px;
+    }
+    .issue-item {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .issue-item:hover { background: rgba(239, 68, 68, 0.2); }
+    .issue-item-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; color: #fff; margin-bottom: 4px; }
+    .issue-item-reason { font-size: 0.82rem; color: #fecaca; font-weight: 600; }
+    .issue-item-meta { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    /* Views secundárias */
+    .panel-hidden { display: none; }
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -142,6 +193,48 @@
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
     th { background: var(--surface-2); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
     tr.row-issue { background: rgba(239, 68, 68, 0.14); }
+
+    /* Seletor de Visibilidade das 68 máquinas */
+    .visibility-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .vis-area-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .vis-area-card h3 { font-size: 0.98rem; color: var(--tuti-green-bright); margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .vis-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .vis-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      background: var(--surface-2);
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Histórico Salvo */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-card h4 { font-size: 1rem; color: var(--tuti-green-bright); }
 
     /* Modal */
     .modal-backdrop {
@@ -160,7 +253,7 @@
       border-radius: 12px;
       padding: 22px;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -183,7 +276,7 @@
     }
     .footer-inner {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1380px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -195,12 +288,14 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 10px 20px;
-      font-size: 0.9rem;
+      padding: 9px 16px;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
     }
     .btn:hover { background: #4d7c0f; }
+    .btn-blue { background: var(--blue); }
+    .btn-blue:hover { background: #2563eb; }
     .btn-sec { background: var(--surface); border: 1px solid var(--border); font-weight: 600; }
     .btn-sec:hover { background: #273549; }
 
@@ -223,31 +318,32 @@
 
   <header>
     <div class="brand">
-      <h1>📊 Contagem Certa — Controle Diário de Ocorrências <span class="tag">20 Injetoras • Áreas 01 a 04</span></h1>
-      <p>Monitoramento diário de funcionamento do sistema por área, turno e máquina</p>
+      <h1>📊 Contagem Certa — Controle Diário de Ocorrências <span class="tag" id="headerBadge">20 Máquinas Visíveis • 68 Cadastradas</span></h1>
+      <p>Monitoramento diário, histórico de turnos e gestão de máquinas ativas no projeto</p>
     </div>
     <div class="controls">
       <div class="field">
         <label>Data</label>
-        <input type="date" id="dataChecklist">
+        <input type="date" id="dataChecklist" onchange="verificarCarregamentoAutomatico()">
       </div>
       <div class="field">
         <label>Turno</label>
-        <select id="turnoChecklist" onchange="aplicarTurno()">
+        <select id="turnoChecklist" onchange="mudarTurno()">
           <option value="1°">1° Turno</option>
           <option value="2°">2° Turno</option>
           <option value="3°">3° Turno</option>
         </select>
       </div>
-      <button class="btn btn-sec" onclick="resetarTodasOK()">Marcar Todas OK</button>
+      <button class="btn btn-sec" onclick="carregarTurnoSalvo()" title="Carrega o registro salvo para a data e turno selecionados">📂 Carregar Turno</button>
+      <button class="btn btn-sec" onclick="resetarVisiveisOK()">Marcar Visíveis OK</button>
     </div>
   </header>
 
   <section class="kpi-grid">
     <div class="kpi-card">
-      <span>Máquinas Monitoradas</span>
-      <strong id="kpiAtivas">20</strong>
-      <small>Projeto Contagem Certa</small>
+      <span>Máquinas no Layout</span>
+      <strong id="kpiVisiveis">20</strong>
+      <small>De 68 injetoras cadastradas</small>
     </div>
     <div class="kpi-card">
       <span>Sistema Funcionando (OK)</span>
@@ -257,32 +353,39 @@
     <div class="kpi-card">
       <span>Ocorrências no Turno</span>
       <strong id="kpiFalhas" style="color: var(--warn);">0</strong>
-      <small>QR Code / Wi-Fi / Tablet</small>
+      <small>Detalhadas abaixo do layout</small>
     </div>
     <div class="kpi-card">
       <span>% Disponibilidade do Sistema</span>
       <strong id="kpiDisp" style="color: var(--tuti-green-bright);">100%</strong>
-      <small>Meta diária de estabilidade</small>
+      <small id="kpiStatusSalvo">Turno ainda não salvo</small>
     </div>
   </section>
 
   <div class="tabs">
-    <button class="tab-btn active" id="tabMapaBtn" onclick="trocarAba('mapa')">🗺️ Layout por Área (20 Máquinas)</button>
+    <button class="tab-btn active" id="tabMapaBtn" onclick="trocarAba('mapa')">🗺️ Layout por Área (Áreas 01 a 05)</button>
     <button class="tab-btn" id="tabListaBtn" onclick="trocarAba('lista')">📋 Lista Rápida (Edição em Lote)</button>
+    <button class="tab-btn" id="tabConfigBtn" onclick="trocarAba('config')">⚙️ Selecionar Máquinas no Layout (68)</button>
+    <button class="tab-btn" id="tabHistBtn" onclick="trocarAba('hist')">🗂️ Histórico de Turnos Salvos</button>
   </div>
 
   <!-- ABA 1: LAYOUT POR ÁREA -->
   <div id="viewMapa">
     <div class="areas-grid" id="areasContainer"></div>
+
+    <!-- PAINEL DE MOTIVOS DAS OCORRÊNCIAS NEGATIVAS -->
+    <div class="issues-panel" id="painelOcorrencias" style="display:none;">
+      <h3>⚠️ Detalhamento das Ocorrências Negativas no Turno (<span id="countOcorrenciasPainel">0</span>)</h3>
+      <div class="issues-list" id="listaOcorrenciasPainel"></div>
+    </div>
   </div>
 
   <!-- ABA 2: LISTA EM LOTE -->
-  <div id="viewLista" class="checklist-panel">
+  <div id="viewLista" class="panel-hidden">
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Ativa</th>
             <th>Área</th>
             <th>Máquina</th>
             <th>Molde</th>
@@ -297,19 +400,55 @@
     </div>
   </div>
 
-  <!-- MODAL DE APONTAMENTO RÁPIDO -->
+  <!-- ABA 3: ESCOLHER QUAIS DAS 68 MÁQUINAS APARECEM NO LAYOUT -->
+  <div id="viewConfig" class="panel-hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+      <p style="color:var(--muted); font-size:0.9rem;">Marque as injetoras que estão rodando com o projeto <b>Contagem Certa</b> para exibi-las no layout principal:</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sec" onclick="selecionarPadrao20()">Restaurar 20 Padrão</button>
+        <button class="btn btn-sec" onclick="selecionarTodas68(true)">Marcar Todas (68)</button>
+        <button class="btn btn-sec" onclick="selecionarTodas68(false)">Desmarcar Todas</button>
+      </div>
+    </div>
+    <div class="visibility-grid" id="configContainer"></div>
+  </div>
+
+  <!-- ABA 4: HISTÓRICO DE TURNOS SALVOS -->
+  <div id="viewHist" class="panel-hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+      <p style="color:var(--muted); font-size:0.9rem;">Consulte ou restaure qualquer turno salvo anteriormente (ex: 02/12/2026 1° Turno):</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sec" onclick="exportarBackupJSON()">Exportar Backup (.json)</button>
+        <label class="btn btn-sec" style="cursor:pointer;">
+          Importar Backup (.json)
+          <input type="file" accept=".json" style="display:none;" onchange="importarBackupJSON(event)">
+        </label>
+      </div>
+    </div>
+    <div class="history-grid" id="historyContainer"></div>
+  </div>
+
+  <!-- MODAL DE APONTAMENTO RÁPIDO (COM INPUT MANUAL DE OCORRÊNCIA) -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <h3 id="modalTitulo">Injetora 550/03 — Área 02</h3>
+      
       <div class="field">
-        <label>Ocorrência do Sistema no Turno</label>
-        <select id="modalOcorrencia">
+        <label>Ocorrência do Sistema no Turno (Selecione ou digite abaixo)</label>
+        <select id="modalOcorrenciaSelect" onchange="aoMudarSelectOcorrencia()">
           <option value="CONTAGEM E SISTEMA OK">CONTAGEM E SISTEMA OK</option>
           <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.">ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.</option>
           <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET">TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET</option>
           <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM">TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM</option>
+          <option value="__MANUAL__">✍️ OUTRA OCORRÊNCIA (DIGITAR MANUALMENTE)</option>
         </select>
       </div>
+
+      <div class="field" id="campoManualWrap" style="display:none;">
+        <label>Descrição Manual da Ocorrência</label>
+        <input type="text" id="modalOcorrenciaManual" placeholder="Digite o motivo da ocorrência no sistema...">
+      </div>
+
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
         <div class="field">
           <label>Molde</label>
@@ -325,6 +464,7 @@
           </select>
         </div>
       </div>
+
       <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px;">
         <div class="field">
           <label>Operador</label>
@@ -335,10 +475,12 @@
           <input type="text" id="modalMatricula">
         </div>
       </div>
+
       <div class="field" style="flex-direction:row; align-items:center; gap:8px; margin-top:4px;">
-        <input type="checkbox" id="modalAtiva">
-        <label style="text-transform:none; font-size:0.85rem; color:var(--text);">Máquina rodando no turno (enviar no registro)</label>
+        <input type="checkbox" id="modalVisible">
+        <label style="text-transform:none; font-size:0.85rem; color:var(--text);">Exibir esta máquina no layout do Contagem Certa</label>
       </div>
+
       <div class="modal-actions">
         <button class="btn btn-sec" onclick="fecharModal()">Cancelar</button>
         <button class="btn" onclick="salvarModal()">Confirmar</button>
@@ -357,59 +499,155 @@
 
   <div class="floating-footer">
     <div class="footer-inner">
-      <span style="font-size:0.88rem; color:var(--muted);">Clique em uma máquina no mapa para apontar ocorrência ou alterar operador/molde.</span>
-      <div style="display:flex; gap:10px;">
+      <span id="footerMsg" style="font-size:0.86rem; color:var(--muted);">Clique em qualquer máquina para registrar ocorrência (padrão ou manual).</span>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-blue" onclick="salvarSnapshotLocal()">💾 Salvar Consulta do Turno</button>
         <button class="btn btn-sec" onclick="exportarCSV()">Baixar CSV</button>
-        <button class="btn" id="btnEnviar" onclick="enviarGoogleSheets()">Salvar Turno no Google Sheets</button>
+        <button class="btn" id="btnEnviar" onclick="enviarGoogleSheets()">Enviar p/ Google Sheets</button>
       </div>
     </div>
   </div>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDx_FyS9STZFyRZdiJpYs-gweeCl84AMMiwZLmrSyWKqogVP-AyYvvRh_dPNmpQrgp/exec";
-    const AREAS_CONTAGEM = [
+    const STORAGE_KEY = "contagem_certa_historico_v1";
+    const CONFIG_VIS_KEY = "contagem_certa_visibilidade_v1";
+
+    const AREAS_DATA = [
   {
     "area": "Área 01",
     "maquinas": [
       {
         "maq": "470/07",
+        "visible": true,
         "molde": "110182",
         "op1": "EMELLY REBECA DOS SANTOS SOUTO",
         "mat1": "29958",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "FRANCIMAR SANTOS DE AMORIM",
-        "mat2": "6077"
+        "mat2": "6077",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "470/09",
+        "visible": true,
         "molde": "110218",
         "op1": "EROM VIEIRA DE MOURA",
         "mat1": "6340",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "SAMUEL ALBUQUERQUE FONTENELE",
-        "mat2": "6892"
+        "mat2": "6892",
+        "oc2": "ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA."
+      },
+      {
+        "maq": "470/08",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "380/04",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "380/03",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "700/02",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "700/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "450/01",
+        "visible": true,
         "molde": "110283",
         "op1": "PAULO SÉRGIO FERREIRA",
         "mat1": "31057",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "DANIEL LEONARDO BATALHA CASTRO",
-        "mat2": "31045"
+        "mat2": "31045",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "380/01",
+        "visible": true,
         "molde": "110183",
         "op1": "",
         "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "VIVIANE SOARES DE CAMPOS",
-        "mat2": "4012"
+        "mat2": "4012",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "470/05",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "470/04",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "1200/01",
+        "visible": true,
         "molde": "110260",
         "op1": "ERICK GOMES RIBEIRO",
         "mat1": "6937",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "ANTONY LAZARO CARDOSO CAVALCANTE",
-        "mat2": "7397"
+        "mat2": "7397",
+        "oc2": "CONTAGEM E SISTEMA OK"
       }
     ]
   },
@@ -417,60 +655,169 @@
     "area": "Área 02",
     "maquinas": [
       {
+        "maq": "650/02",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "700/03",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
         "maq": "450/02",
+        "visible": true,
         "molde": "110247",
         "op1": "RAFAELA DA SILVA ANDES",
         "mat1": "6135",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "ANTONIO CEZAR VIANA CARVALHO",
-        "mat2": "6517"
+        "mat2": "6517",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "480/01",
+        "visible": true,
         "molde": "110300",
         "op1": "SADRAQUI LOPES",
         "mat1": "30128",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "MAILSON DE SOUZA TEIXEIRA",
-        "mat2": "30895"
+        "mat2": "30895",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "488/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "408/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "408/02",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "800/02",
+        "visible": true,
         "molde": "110179",
         "op1": "",
         "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "WILLIAN BARROS DE VASCONCELOS",
-        "mat2": "31563"
+        "mat2": "31563",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "1000/02",
+        "visible": true,
         "molde": "110259",
         "op1": "MILTON RODRIGUES DA SILVA JUNIOR",
         "mat1": "6495",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "",
-        "mat2": ""
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "700/04",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "650/04",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "550/02",
+        "visible": true,
         "molde": "110271",
         "op1": "",
         "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "NEIRY JANE SOUZA DA SILVA",
-        "mat2": "7378"
+        "mat2": "7378",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "550/03",
+        "visible": true,
         "molde": "110220",
         "op1": "DARLYTO SILVA",
         "mat1": "30100",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "CELSO BARBOSA DE CARVALHO",
-        "mat2": "31277"
+        "mat2": "31277",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "668/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "800/01",
+        "visible": true,
         "molde": "110257",
         "op1": "KELYTA LOPES",
         "mat1": "6716",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "KELLE DAIANY SIAS DA SILVA",
-        "mat2": "6514"
+        "mat2": "6514",
+        "oc2": "TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM"
       }
     ]
   },
@@ -479,43 +826,190 @@
     "maquinas": [
       {
         "maq": "360/01",
+        "visible": true,
         "molde": "110245",
         "op1": "CRISTIANE DA SILVA LIMA",
         "mat1": "6433",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "VICTOR GABRIEL SANTOS DE CASTRO",
-        "mat2": "31060"
+        "mat2": "31060",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "560/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "650/05",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "1050/02",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "1400/02",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "1050/03",
+        "visible": true,
         "molde": "110255",
         "op1": "",
         "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "RUAN BERCKUMP CARVALHO",
-        "mat2": "28806"
+        "mat2": "28806",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "650/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "1000/01",
+        "visible": true,
         "molde": "110123",
         "op1": "VINICIUS DO NASCIMENTO MARQUES",
         "mat1": "6481",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "CINTIA PINTO LIMA",
-        "mat2": "7041"
+        "mat2": "7041",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "1050/05",
+        "visible": true,
         "molde": "110264",
         "op1": "NILSSILENE SOARES DE SOUZA",
         "mat1": "4018",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "SAMARA CHRYSTINA ALVES DUARTE",
-        "mat2": "7428"
+        "mat2": "7428",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "1300/01",
+        "visible": true,
         "molde": "110223",
         "op1": "DARLENE OLIVEIRA SOARES",
         "mat1": "4553",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "MARCIA ANDREZA MACIEL MOREIRA",
-        "mat2": "6080"
+        "mat2": "6080",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "1050/06",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "1050/04",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "1400/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "1080/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "750/02",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "470/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "470/03",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       }
     ]
   },
@@ -523,43 +1017,314 @@
     "area": "Área 04",
     "maquinas": [
       {
+        "maq": "470/02",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
         "maq": "380/02",
+        "visible": true,
         "molde": "110109",
         "op1": "ADRIA ESTEFHANY PEREIRA DE SOUZA",
         "mat1": "7256",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "CRISLEY TAIANE GOMES DA SILVA",
-        "mat2": "6682"
+        "mat2": "6682",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "380/05",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "250/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "200/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "160/09",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "160/08",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "160/07",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "160/06",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "160/05",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "120/08",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "280/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "320/01",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "800/04",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       },
       {
         "maq": "750/01",
+        "visible": true,
         "molde": "110221",
         "op1": "",
         "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "ANGELO HENRIQUE DOS SANTOS PEDROSA",
-        "mat2": "6484"
+        "mat2": "6484",
+        "oc2": "TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET"
       },
       {
         "maq": "1650/01",
+        "visible": true,
         "molde": "110287",
         "op1": "GERMANIO AMANCIO",
         "mat1": "3967",
+        "oc1": "CONTAGEM E SISTEMA OK",
         "op2": "BRENO PEDROSA FERREIRA",
-        "mat2": "28868"
+        "mat2": "28868",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "470/10",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "470/06",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "280/02",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      }
+    ]
+  },
+  {
+    "area": "Área 05",
+    "maquinas": [
+      {
+        "maq": "650/06",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "750/03",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "1080/03",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "1080/02",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
+      },
+      {
+        "maq": "1100/03",
+        "visible": false,
+        "molde": "",
+        "op1": "",
+        "mat1": "",
+        "oc1": "CONTAGEM E SISTEMA OK",
+        "op2": "",
+        "mat2": "",
+        "oc2": "CONTAGEM E SISTEMA OK"
       }
     ]
   }
 ];
+    const INITIAL_HISTORY = {"2026-12-02_1°": {"470/07": {"visible": true, "molde": "110182", "operador": "EMELLY REBECA DOS SANTOS SOUTO", "matricula": "29958", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/09": {"visible": true, "molde": "110218", "operador": "EROM VIEIRA DE MOURA", "matricula": "6340", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "450/01": {"visible": true, "molde": "110283", "operador": "PAULO SÉRGIO FERREIRA", "matricula": "31057", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/01": {"visible": true, "molde": "110183", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1200/01": {"visible": true, "molde": "110260", "operador": "ERICK GOMES RIBEIRO", "matricula": "6937", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "450/02": {"visible": true, "molde": "110247", "operador": "RAFAELA DA SILVA ANDES", "matricula": "6135", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "480/01": {"visible": true, "molde": "110300", "operador": "SADRAQUI LOPES", "matricula": "30128", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "488/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "408/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "408/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/02": {"visible": true, "molde": "110179", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1000/02": {"visible": true, "molde": "110259", "operador": "MILTON RODRIGUES DA SILVA JUNIOR", "matricula": "6495", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "550/02": {"visible": true, "molde": "110271", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "550/03": {"visible": true, "molde": "110220", "operador": "DARLYTO SILVA", "matricula": "30100", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "668/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/01": {"visible": true, "molde": "110257", "operador": "KELYTA LOPES", "matricula": "6716", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "360/01": {"visible": true, "molde": "110245", "operador": "CRISTIANE DA SILVA LIMA", "matricula": "6433", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "560/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1400/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/03": {"visible": true, "molde": "110255", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1000/01": {"visible": true, "molde": "110123", "operador": "VINICIUS DO NASCIMENTO MARQUES", "matricula": "6481", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/05": {"visible": true, "molde": "110264", "operador": "NILSSILENE SOARES DE SOUZA", "matricula": "4018", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1300/01": {"visible": true, "molde": "110223", "operador": "DARLENE OLIVEIRA SOARES", "matricula": "4553", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1400/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/02": {"visible": true, "molde": "110109", "operador": "ADRIA ESTEFHANY PEREIRA DE SOUZA", "matricula": "7256", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "250/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "200/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/09": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/07": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "120/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "280/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "320/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/01": {"visible": true, "molde": "110221", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1650/01": {"visible": true, "molde": "110287", "operador": "GERMANIO AMANCIO", "matricula": "3967", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/10": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "280/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1100/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}}, "2026-12-02_2°": {"470/07": {"visible": true, "molde": "110182", "operador": "FRANCIMAR SANTOS DE AMORIM", "matricula": "6077", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/09": {"visible": true, "molde": "110218", "operador": "SAMUEL ALBUQUERQUE FONTENELE", "matricula": "6892", "ocorrencia": "ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.", "responsavel": "PRODUÇÃO"}, "470/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "450/01": {"visible": true, "molde": "110283", "operador": "DANIEL LEONARDO BATALHA CASTRO", "matricula": "31045", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/01": {"visible": true, "molde": "110183", "operador": "VIVIANE SOARES DE CAMPOS", "matricula": "4012", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1200/01": {"visible": true, "molde": "110260", "operador": "ANTONY LAZARO CARDOSO CAVALCANTE", "matricula": "7397", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "450/02": {"visible": true, "molde": "110247", "operador": "ANTONIO CEZAR VIANA CARVALHO", "matricula": "6517", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "480/01": {"visible": true, "molde": "110300", "operador": "MAILSON DE SOUZA TEIXEIRA", "matricula": "30895", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "488/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "408/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "408/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/02": {"visible": true, "molde": "110179", "operador": "WILLIAN BARROS DE VASCONCELOS", "matricula": "31563", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1000/02": {"visible": true, "molde": "110259", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "550/02": {"visible": true, "molde": "110271", "operador": "NEIRY JANE SOUZA DA SILVA", "matricula": "7378", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "550/03": {"visible": true, "molde": "110220", "operador": "CELSO BARBOSA DE CARVALHO", "matricula": "31277", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "668/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/01": {"visible": true, "molde": "110257", "operador": "KELLE DAIANY SIAS DA SILVA", "matricula": "6514", "ocorrencia": "TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM", "responsavel": "PRODUÇÃO"}, "360/01": {"visible": true, "molde": "110245", "operador": "VICTOR GABRIEL SANTOS DE CASTRO", "matricula": "31060", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "560/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1400/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/03": {"visible": true, "molde": "110255", "operador": "RUAN BERCKUMP CARVALHO", "matricula": "28806", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1000/01": {"visible": true, "molde": "110123", "operador": "CINTIA PINTO LIMA", "matricula": "7041", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/05": {"visible": true, "molde": "110264", "operador": "SAMARA CHRYSTINA ALVES DUARTE", "matricula": "7428", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1300/01": {"visible": true, "molde": "110223", "operador": "MARCIA ANDREZA MACIEL MOREIRA", "matricula": "6080", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1400/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/02": {"visible": true, "molde": "110109", "operador": "CRISLEY TAIANE GOMES DA SILVA", "matricula": "6682", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "250/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "200/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/09": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/07": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "120/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "280/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "320/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/01": {"visible": true, "molde": "110221", "operador": "ANGELO HENRIQUE DOS SANTOS PEDROSA", "matricula": "6484", "ocorrencia": "TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET", "responsavel": "PRODUÇÃO"}, "1650/01": {"visible": true, "molde": "110287", "operador": "BRENO PEDROSA FERREIRA", "matricula": "28868", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/10": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "280/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1100/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}}};
+
+    const OCORRENCIAS_PADRAO = [
+      "CONTAGEM E SISTEMA OK",
+      "ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.",
+      "TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET",
+      "TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM"
+    ];
 
     let maquinas = [];
     let editIndex = null;
 
+    function getHistorico() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_HISTORY));
+        return { ...INITIAL_HISTORY };
+      }
+      return JSON.parse(raw);
+    }
+
+    function salvarHistoricoObj(obj) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    }
+
     function inicializar() {
+      const savedVis = JSON.parse(localStorage.getItem(CONFIG_VIS_KEY) || "null");
+
       maquinas = [];
-      AREAS_CONTAGEM.forEach(a => {
+      AREAS_DATA.forEach(a => {
         a.maquinas.forEach(m => {
+          const isVis = savedVis ? (savedVis[m.maq] !== undefined ? savedVis[m.maq] : m.visible) : m.visible;
           maquinas.push({
             area: a.area,
             maq: m.maq,
+            visible: isVis,
+            defaultVisible: m.visible,
             molde: m.molde,
             op1: m.op1,
             mat1: m.mat1,
@@ -568,18 +1333,46 @@
             operador: m.op1,
             matricula: m.mat1,
             ocorrencia: "CONTAGEM E SISTEMA OK",
-            responsavel: "PRODUÇÃO",
-            ativa: true
+            responsavel: "PRODUÇÃO"
           });
         });
       });
-      document.getElementById("dataChecklist").valueAsDate = new Date();
+
+      const hoje = new Date().toISOString().split("T")[0];
+      document.getElementById("dataChecklist").value = hoje;
+      verificarCarregamentoAutomatico();
+    }
+
+    function chaveTurnoAtual() {
+      const data = document.getElementById("dataChecklist").value;
+      const turno = document.getElementById("turnoChecklist").value;
+      return `${data}_${turno}`;
+    }
+
+    function verificarCarregamentoAutomatico() {
+      const hist = getHistorico();
+      const key = chaveTurnoAtual();
+      if (hist[key]) {
+        aplicarSnapshot(hist[key]);
+        document.getElementById("kpiStatusSalvo").textContent = "✅ Consulta carregada do histórico";
+        document.getElementById("kpiStatusSalvo").style.color = "var(--ok)";
+      } else {
+        aplicarDefaultsTurno();
+        document.getElementById("kpiStatusSalvo").textContent = "Novo registro (não salvo)";
+        document.getElementById("kpiStatusSalvo").style.color = "var(--muted)";
+      }
       renderizarTudo();
     }
 
-    function aplicarTurno() {
+    function mudarTurno() {
+      verificarCarregamentoAutomatico();
+    }
+
+    function aplicarDefaultsTurno() {
       const turno = document.getElementById("turnoChecklist").value;
       maquinas.forEach(m => {
+        m.ocorrencia = "CONTAGEM E SISTEMA OK";
+        m.responsavel = "PRODUÇÃO";
         if (turno === "1°") {
           m.operador = m.op1;
           m.matricula = m.mat1;
@@ -591,75 +1384,162 @@
           m.matricula = "";
         }
       });
-      renderizarTudo();
     }
 
-    function resetarTodasOK() {
-      maquinas.forEach(m => { m.ocorrencia = "CONTAGEM E SISTEMA OK"; });
+    function aplicarSnapshot(snap) {
+      maquinas.forEach(m => {
+        if (snap[m.maq]) {
+          m.visible = snap[m.maq].visible;
+          m.molde = snap[m.maq].molde || "";
+          m.operador = snap[m.maq].operador || "";
+          m.matricula = snap[m.maq].matricula || "";
+          m.ocorrencia = snap[m.maq].ocorrencia || "CONTAGEM E SISTEMA OK";
+          m.responsavel = snap[m.maq].responsavel || "PRODUÇÃO";
+        }
+      });
+    }
+
+    function salvarSnapshotLocal() {
+      const data = document.getElementById("dataChecklist").value;
+      const turno = document.getElementById("turnoChecklist").value;
+      if (!data) {
+        mostrarToast("Selecione uma data antes de salvar!", false);
+        return;
+      }
+      const hist = getHistorico();
+      const key = `${data}_${turno}`;
+      const snap = {};
+      maquinas.forEach(m => {
+        snap[m.maq] = {
+          visible: m.visible,
+          molde: m.molde,
+          operador: m.operador,
+          matricula: m.matricula,
+          ocorrencia: m.ocorrencia,
+          responsavel: m.responsavel
+        };
+      });
+      hist[key] = snap;
+      salvarHistoricoObj(hist);
+
+      document.getElementById("kpiStatusSalvo").textContent = "✅ Salvo no histórico local";
+      document.getElementById("kpiStatusSalvo").style.color = "var(--ok)";
+      renderizarHistorico();
+      mostrarToast(`💾 Turno ${data.split("-").reverse().join("/")} (${turno}) salvo com sucesso!`, true);
+    }
+
+    function carregarTurnoSalvo() {
+      const hist = getHistorico();
+      const key = chaveTurnoAtual();
+      if (hist[key]) {
+        aplicarSnapshot(hist[key]);
+        renderizarTudo();
+        mostrarToast("📂 Turno carregado com sucesso!", true);
+      } else {
+        mostrarToast("Nenhum salvamento encontrado para esta data e turno.", false);
+      }
+    }
+
+    function resetarVisiveisOK() {
+      maquinas.forEach(m => {
+        if (m.visible) m.ocorrencia = "CONTAGEM E SISTEMA OK";
+      });
       renderizarTudo();
-      mostrarToast("Todas as 20 máquinas marcadas como OK!", true);
+      mostrarToast("Máquinas visíveis resetadas para OK!", true);
     }
 
     function renderizarMapa() {
       const container = document.getElementById("areasContainer");
       container.innerHTML = "";
 
-      AREAS_CONTAGEM.forEach(areaObj => {
-        const lista = maquinas.filter(x => x.area === areaObj.area);
-        const ativas = lista.filter(x => x.ativa);
-        const okCount = ativas.filter(x => x.ocorrencia === "CONTAGEM E SISTEMA OK").length;
+      const areasNomes = ["Área 01", "Área 02", "Área 03", "Área 04", "Área 05"];
+      areasNomes.forEach(areaNome => {
+        const lista = maquinas.filter(x => x.area === areaNome && x.visible);
+        const okCount = lista.filter(x => x.ocorrencia === "CONTAGEM E SISTEMA OK").length;
 
         const box = document.createElement("div");
         box.className = "area-box";
         box.innerHTML = `
           <div class="area-header">
-            <h2>${areaObj.area}</h2>
-            <span class="area-stats">OK: <b style="color:var(--ok)">${okCount}</b> / ${ativas.length} ativas</span>
+            <h2>${areaNome}</h2>
+            <span class="area-stats">OK: <b style="color:var(--ok)">${okCount}</b> / ${lista.length}</span>
           </div>
           <div class="machines-grid"></div>
         `;
         container.appendChild(box);
 
         const grid = box.querySelector(".machines-grid");
-        lista.forEach(m => {
-          const idx = maquinas.indexOf(m);
-          const tile = document.createElement("div");
-          const isOK = m.ocorrencia === "CONTAGEM E SISTEMA OK";
-          tile.className = `m-tile ${!m.ativa ? "st-parada" : (isOK ? "st-ok" : "st-issue")}`;
-          tile.onclick = () => abrirModal(idx);
+        if (lista.length === 0) {
+          grid.innerHTML = `<span style="grid-column: 1/-1; font-size:0.78rem; color:var(--muted); text-align:center; padding:12px 0;">Nenhuma máquina ativa exibida nesta área.</span>`;
+        } else {
+          lista.forEach(m => {
+            const idx = maquinas.indexOf(m);
+            const tile = document.createElement("div");
+            const isOK = m.ocorrencia === "CONTAGEM E SISTEMA OK";
+            tile.className = `m-tile ${isOK ? "st-ok" : "st-issue"}`;
+            tile.onclick = () => abrirModal(idx);
 
-          tile.innerHTML = `
-            <span class="m-code">${m.maq}</span>
-            <span class="m-molde">Molde: ${m.molde || "-"}</span>
-            <span class="m-status">${!m.ativa ? "PARADA" : (isOK ? "✅ OK" : "⚠️ FALHA")}</span>
-          `;
-          grid.appendChild(tile);
-        });
+            const labelStatus = isOK
+              ? "✅ OK"
+              : `⚠️ ${m.ocorrencia.length > 26 ? m.ocorrencia.substring(0, 26) + "..." : m.ocorrencia}`;
+
+            tile.innerHTML = `
+              <div>
+                <span class="m-code">${m.maq}</span>
+                <span class="m-molde">Molde: ${m.molde || "-"}</span>
+              </div>
+              <span class="m-status" title="${m.ocorrencia}">${labelStatus}</span>
+            `;
+            grid.appendChild(tile);
+          });
+        }
       });
+
+      const falhas = maquinas.filter(m => m.visible && m.ocorrencia !== "CONTAGEM E SISTEMA OK");
+      const painel = document.getElementById("painelOcorrencias");
+      const listaPainel = document.getElementById("listaOcorrenciasPainel");
+      document.getElementById("countOcorrenciasPainel").textContent = falhas.length;
+
+      if (falhas.length === 0) {
+        painel.style.display = "none";
+      } else {
+        painel.style.display = "block";
+        listaPainel.innerHTML = "";
+        falhas.forEach(f => {
+          const idx = maquinas.indexOf(f);
+          const card = document.createElement("div");
+          card.className = "issue-item";
+          card.onclick = () => abrirModal(idx);
+          card.innerHTML = `
+            <div class="issue-item-header">
+              <span>🏭 ${f.maq} (${f.area})</span>
+              <span style="font-size:0.75rem; background:rgba(0,0,0,0.3); padding:2px 8px; border-radius:4px;">Resp: ${f.responsavel}</span>
+            </div>
+            <div class="issue-item-reason">Motivo: ${f.ocorrencia}</div>
+            <div class="issue-item-meta">Molde: ${f.molde || "-"} • Operador: ${f.operador || "Não informado"}</div>
+          `;
+          listaPainel.appendChild(card);
+        });
+      }
     }
 
     function renderizarTabela() {
       const tbody = document.getElementById("tabelaBody");
       tbody.innerHTML = "";
-      maquinas.forEach((m, idx) => {
+      maquinas.filter(m => m.visible).forEach(m => {
+        const idx = maquinas.indexOf(m);
         const isOK = m.ocorrencia === "CONTAGEM E SISTEMA OK";
         const tr = document.createElement("tr");
-        if (m.ativa && !isOK) tr.className = "row-issue";
+        if (!isOK) tr.className = "row-issue";
 
         tr.innerHTML = `
-          <td><input type="checkbox" ${m.ativa ? "checked" : ""} onchange="maquinas[${idx}].ativa = this.checked; renderizarTudo();"></td>
           <td>${m.area}</td>
           <td><strong>${m.maq}</strong></td>
           <td><input type="text" value="${m.molde}" list="moldesDatalist" style="width:90px" onchange="maquinas[${idx}].molde = this.value"></td>
-          <td><input type="text" value="${m.operador}" style="width:200px" onchange="maquinas[${idx}].operador = this.value"></td>
+          <td><input type="text" value="${m.operador}" style="width:195px" onchange="maquinas[${idx}].operador = this.value"></td>
           <td><input type="text" value="${m.matricula}" style="width:80px" onchange="maquinas[${idx}].matricula = this.value"></td>
           <td>
-            <select style="max-width:280px" onchange="maquinas[${idx}].ocorrencia = this.value; renderizarTudo();">
-              <option value="CONTAGEM E SISTEMA OK" ${isOK ? "selected" : ""}>CONTAGEM E SISTEMA OK</option>
-              <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA." ${m.ocorrencia.includes("QR CODE") ? "selected" : ""}>ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.</option>
-              <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET" ${m.ocorrencia.includes("INTERNET") ? "selected" : ""}>TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET</option>
-              <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM" ${m.ocorrencia.includes("DESLIGOU") ? "selected" : ""}>TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM</option>
-            </select>
+            <input type="text" value="${m.ocorrencia}" list="ocorrenciasDatalist" style="width:310px" onchange="maquinas[${idx}].ocorrencia = this.value.trim().toUpperCase() || 'CONTAGEM E SISTEMA OK'; renderizarTudo();">
           </td>
           <td>
             <select onchange="maquinas[${idx}].responsavel = this.value">
@@ -674,42 +1554,207 @@
       });
     }
 
-    function atualizarKPIs() {
-      const ativas = maquinas.filter(m => m.ativa);
-      const ok = ativas.filter(m => m.ocorrencia === "CONTAGEM E SISTEMA OK");
-      const falhas = ativas.filter(m => m.ocorrencia !== "CONTAGEM E SISTEMA OK");
+    function renderizarConfig() {
+      const container = document.getElementById("configContainer");
+      container.innerHTML = "";
+      const areasNomes = ["Área 01", "Área 02", "Área 03", "Área 04", "Área 05"];
 
-      document.getElementById("kpiAtivas").textContent = ativas.length;
+      areasNomes.forEach(areaNome => {
+        const lista = maquinas.filter(m => m.area === areaNome);
+        const visCount = lista.filter(m => m.visible).length;
+
+        const card = document.createElement("div");
+        card.className = "vis-area-card";
+        card.innerHTML = `
+          <h3><span>${areaNome}</span> <span style="color:var(--muted); font-size:0.8rem;">${visCount}/${lista.length}</span></h3>
+          <div class="vis-list"></div>
+        `;
+        const grid = card.querySelector(".vis-list");
+        lista.forEach(m => {
+          const idx = maquinas.indexOf(m);
+          const lbl = document.createElement("label");
+          lbl.className = "vis-item";
+          lbl.innerHTML = `
+            <input type="checkbox" ${m.visible ? "checked" : ""} onchange="alternarVisibilidade(${idx}, this.checked)">
+            <span>${m.maq}</span>
+          `;
+          grid.appendChild(lbl);
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function alternarVisibilidade(idx, checked) {
+      maquinas[idx].visible = checked;
+      salvarPreferenciaVisibilidade();
+      renderizarTudo();
+    }
+
+    function salvarPreferenciaVisibilidade() {
+      const map = {};
+      maquinas.forEach(m => { map[m.maq] = m.visible; });
+      localStorage.setItem(CONFIG_VIS_KEY, JSON.stringify(map));
+    }
+
+    function selecionarPadrao20() {
+      maquinas.forEach(m => { m.visible = m.defaultVisible; });
+      salvarPreferenciaVisibilidade();
+      renderizarTudo();
+      mostrarToast("20 máquinas padrão restauradas no layout!", true);
+    }
+
+    function selecionarTodas68(estado) {
+      maquinas.forEach(m => { m.visible = estado; });
+      salvarPreferenciaVisibilidade();
+      renderizarTudo();
+    }
+
+    function renderizarHistorico() {
+      const container = document.getElementById("historyContainer");
+      const hist = getHistorico();
+      const chaves = Object.keys(hist).sort().reverse();
+      container.innerHTML = "";
+
+      if (chaves.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted);">Nenhum turno salvo ainda.</p>`;
+        return;
+      }
+
+      chaves.forEach(k => {
+        const [dataStr, turnoStr] = k.split("_");
+        const snap = hist[k];
+        const maqsVis = Object.values(snap).filter(x => x.visible);
+        const okCount = maqsVis.filter(x => x.ocorrencia === "CONTAGEM E SISTEMA OK").length;
+        const falhasCount = maqsVis.length - okCount;
+
+        const card = document.createElement("div");
+        card.className = "history-card";
+        card.innerHTML = `
+          <h4>📅 ${dataStr.split("-").reverse().join("/")} — ${turnoStr} Turno</h4>
+          <p style="font-size:0.84rem; color:var(--muted);">
+            Máquinas ativas: <b>${maqsVis.length}</b> | OK: <b style="color:var(--ok)">${okCount}</b> | Falhas: <b style="color:var(--warn)">${falhasCount}</b>
+          </p>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button class="btn" style="padding:6px 12px; font-size:0.8rem;" onclick="abrirDoHistorico('${dataStr}', '${turnoStr}')">Abrir Consulta</button>
+            <button class="btn btn-sec" style="padding:6px 10px; font-size:0.8rem;" onclick="excluirDoHistorico('${k}')">Excluir</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function abrirDoHistorico(dataStr, turnoStr) {
+      document.getElementById("dataChecklist").value = dataStr;
+      document.getElementById("turnoChecklist").value = turnoStr;
+      verificarCarregamentoAutomatico();
+      trocarAba("mapa");
+      mostrarToast(`Consulta carregada: ${dataStr.split("-").reverse().join("/")} (${turnoStr})`, true);
+    }
+
+    function excluirDoHistorico(key) {
+      const hist = getHistorico();
+      delete hist[key];
+      salvarHistoricoObj(hist);
+      renderizarHistorico();
+      mostrarToast("Registro excluído do histórico.", true);
+    }
+
+    function exportarBackupJSON() {
+      const blob = new Blob([JSON.stringify(getHistorico(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_ContagemCerta_${new Date().toISOString().split("T")[0]}.json`;
+      a.click();
+    }
+
+    function importarBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const atual = getHistorico();
+          salvarHistoricoObj({ ...atual, ...parsed });
+          renderizarHistorico();
+          verificarCarregamentoAutomatico();
+          mostrarToast("Backup importado com sucesso!", true);
+        } catch (err) {
+          mostrarToast("Arquivo JSON inválido.", false);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function atualizarKPIs() {
+      const visiveis = maquinas.filter(m => m.visible);
+      const ok = visiveis.filter(m => m.ocorrencia === "CONTAGEM E SISTEMA OK");
+      const falhas = visiveis.filter(m => m.ocorrencia !== "CONTAGEM E SISTEMA OK");
+
+      document.getElementById("kpiVisiveis").textContent = visiveis.length;
+      document.getElementById("headerBadge").textContent = `${visiveis.length} Máquinas Visíveis • 68 Cadastradas`;
       document.getElementById("kpiOK").textContent = ok.length;
       document.getElementById("kpiFalhas").textContent = falhas.length;
-      const disp = ativas.length > 0 ? ((ok.length / ativas.length) * 100).toFixed(1).replace(".", ",") + "%" : "0%";
+      const disp = visiveis.length > 0 ? ((ok.length / visiveis.length) * 100).toFixed(1).replace(".", ",") + "%" : "0%";
       document.getElementById("kpiDisp").textContent = disp;
     }
 
     function renderizarTudo() {
       renderizarMapa();
       renderizarTabela();
+      renderizarConfig();
+      renderizarHistorico();
       atualizarKPIs();
     }
 
     function trocarAba(aba) {
       document.getElementById("viewMapa").style.display = aba === "mapa" ? "block" : "none";
       document.getElementById("viewLista").style.display = aba === "lista" ? "block" : "none";
+      document.getElementById("viewConfig").style.display = aba === "config" ? "block" : "none";
+      document.getElementById("viewHist").style.display = aba === "hist" ? "block" : "none";
+
       document.getElementById("tabMapaBtn").classList.toggle("active", aba === "mapa");
       document.getElementById("tabListaBtn").classList.toggle("active", aba === "lista");
+      document.getElementById("tabConfigBtn").classList.toggle("active", aba === "config");
+      document.getElementById("tabHistBtn").classList.toggle("active", aba === "hist");
     }
 
     function abrirModal(idx) {
       editIndex = idx;
       const m = maquinas[idx];
       document.getElementById("modalTitulo").textContent = `Injetora ${m.maq} — ${m.area}`;
-      document.getElementById("modalOcorrencia").value = m.ocorrencia;
+
+      const sel = document.getElementById("modalOcorrenciaSelect");
+      const manualWrap = document.getElementById("campoManualWrap");
+      const manualInput = document.getElementById("modalOcorrenciaManual");
+
+      if (OCORRENCIAS_PADRAO.includes(m.ocorrencia)) {
+        sel.value = m.ocorrencia;
+        manualWrap.style.display = "none";
+        manualInput.value = "";
+      } else {
+        sel.value = "__MANUAL__";
+        manualWrap.style.display = "flex";
+        manualInput.value = m.ocorrencia;
+      }
+
       document.getElementById("modalMolde").value = m.molde;
       document.getElementById("modalResp").value = m.responsavel;
       document.getElementById("modalOperador").value = m.operador;
       document.getElementById("modalMatricula").value = m.matricula;
-      document.getElementById("modalAtiva").checked = m.ativa;
+      document.getElementById("modalVisible").checked = m.visible;
       document.getElementById("modalBackdrop").style.display = "flex";
+    }
+
+    function aoMudarSelectOcorrencia() {
+      const val = document.getElementById("modalOcorrenciaSelect").value;
+      const manualWrap = document.getElementById("campoManualWrap");
+      if (val === "__MANUAL__") {
+        manualWrap.style.display = "flex";
+        document.getElementById("modalOcorrenciaManual").focus();
+      } else {
+        manualWrap.style.display = "none";
+      }
     }
 
     function fecharModal() {
@@ -719,12 +1764,22 @@
     function salvarModal() {
       if (editIndex === null) return;
       const m = maquinas[editIndex];
-      m.ocorrencia = document.getElementById("modalOcorrencia").value;
+      const selVal = document.getElementById("modalOcorrenciaSelect").value;
+
+      if (selVal === "__MANUAL__") {
+        const txt = document.getElementById("modalOcorrenciaManual").value.trim().toUpperCase();
+        m.ocorrencia = txt || "CONTAGEM E SISTEMA OK";
+      } else {
+        m.ocorrencia = selVal;
+      }
+
       m.molde = document.getElementById("modalMolde").value.trim();
       m.responsavel = document.getElementById("modalResp").value;
       m.operador = document.getElementById("modalOperador").value.trim().toUpperCase();
       m.matricula = document.getElementById("modalMatricula").value.trim();
-      m.ativa = document.getElementById("modalAtiva").checked;
+      m.visible = document.getElementById("modalVisible").checked;
+
+      salvarPreferenciaVisibilidade();
       fecharModal();
       renderizarTudo();
     }
@@ -741,7 +1796,7 @@
     function coletarRegistros() {
       const data = document.getElementById("dataChecklist").value;
       const turno = document.getElementById("turnoChecklist").value;
-      return maquinas.filter(m => m.ativa).map(m => ({
+      return maquinas.filter(m => m.visible).map(m => ({
         area: m.area,
         molde: m.molde,
         maquina: m.maq,
@@ -758,11 +1813,13 @@
       const regs = coletarRegistros();
       const data = document.getElementById("dataChecklist").value;
       const turno = document.getElementById("turnoChecklist").value;
-      const header = "MOLDE;MÁQUINA;OPERADOR;MATRÍCULA;OCORRÊNCIAS;RESPONSÁVEL;DATA;TURNO;ÁREA\n";
+      const header = "MOLDE;MÁQUINA;OPERADOR;MATRÍCULA;OCORRÊNCIAS;RESPONSÁVEL;DATA;TURNO;ÁREA
+";
       const rows = regs.map(r =>
         `${r.molde};${r.maquina};${r.operador};${r.matricula};${r.ocorrencia};${r.responsavel};${r.data};${r.turno};${r.area}`
-      ).join("\n");
-      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+      ).join("
+");
+      const blob = new Blob(["﻿" + header + rows], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `ContagemCerta_${data}_${turno.replace("°","T")}.csv`;
@@ -771,14 +1828,15 @@
     }
 
     async function enviarGoogleSheets() {
+      salvarSnapshotLocal();
       const regs = coletarRegistros();
       if (regs.length === 0) {
-        mostrarToast("Nenhuma máquina ativa para enviar.", false);
+        mostrarToast("Nenhuma máquina visível para enviar.", false);
         return;
       }
       if (SCRIPT_URL.includes("COLE_AQUI")) {
         exportarCSV();
-        mostrarToast("Configure a SCRIPT_URL para envio direto. CSV gerado!", true);
+        mostrarToast("Turno salvo localmente e CSV baixado! (Configure SCRIPT_URL p/ Sheets)", true);
         return;
       }
       const btn = document.getElementById("btnEnviar");
@@ -790,9 +1848,9 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ registros: regs })
         });
-        mostrarToast(`✅ ${regs.length} registros enviados para o Google Sheets!`, true);
+        mostrarToast(`✅ ${regs.length} registros salvos e enviados para o Google Sheets!`, true);
       } catch (e) {
-        mostrarToast("Erro ao enviar para o Google Sheets.", false);
+        mostrarToast("Salvo localmente, mas houve erro ao enviar para o Sheets.", false);
       } finally {
         btn.disabled = false;
       }
@@ -800,5 +1858,12 @@
 
     inicializar();
   </script>
+
+  <datalist id="ocorrenciasDatalist">
+    <option value="CONTAGEM E SISTEMA OK">
+    <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.">
+    <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET">
+    <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM">
+  </datalist>
 </body>
 </html>
