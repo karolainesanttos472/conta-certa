@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conta Certa — Controle Diário de Ocorrências (68 Máquinas)</title>
+  <title>Conta Certa — Controle Diário de Ocorrências & Dashboard BI</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -29,6 +30,7 @@
       --issue-item-reason: #fecaca;
       --amber: #f59e0b;
       --blue: #3b82f6;
+      --purple: #8b5cf6;
     }
 
     body.light-mode {
@@ -54,8 +56,9 @@
       --issue-item-bg: #fef2f2;
       --issue-item-reason: #991b1b;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1380px; margin: 0 auto; padding-bottom: 95px; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1420px; margin: 0 auto; padding-bottom: 95px; }
 
     header {
       background: var(--header-bg);
@@ -71,12 +74,7 @@
       gap: 16px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
+    .brand-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .brand-logo-box {
       background: #ffffff;
       padding: 10px 18px;
@@ -89,13 +87,7 @@
       height: 76px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-    .brand-logo-box img {
-      height: 56px;
-      width: auto;
-      max-width: 220px;
-      display: block;
-      object-fit: contain;
-    }
+    .brand-logo-box img { height: 56px; width: auto; max-width: 220px; display: block; object-fit: contain; }
     .brand h1 { font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand .tag { background: rgba(132, 204, 22, 0.15); color: var(--accent-text); border: 1px solid rgba(132, 204, 22, 0.45); font-size: 0.75rem; padding: 2px 10px; border-radius: 99px; }
     .brand p { color: var(--muted); font-size: 0.86rem; margin-top: 3px; }
@@ -150,7 +142,7 @@
     /* Layout Fabril das 5 Áreas */
     .areas-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -175,7 +167,7 @@
     .machines-grid {
       padding: 12px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
       gap: 9px;
     }
     .m-tile {
@@ -188,10 +180,23 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      position: relative;
     }
-    .m-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
+    .m-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
     .m-tile .m-code { font-weight: 800; font-size: 1rem; display: block; }
     .m-tile .m-molde { font-size: 0.7rem; opacity: 0.85; display: block; margin-top: 2px; }
+    .m-tile .m-dual-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--purple);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 99px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
     .m-tile .m-status {
       font-size: 0.68rem;
       font-weight: 700;
@@ -226,7 +231,7 @@
     }
     .issues-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
       gap: 10px;
     }
     .issue-item {
@@ -241,6 +246,60 @@
     .issue-item-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; color: var(--text); margin-bottom: 4px; }
     .issue-item-reason { font-size: 0.82rem; color: var(--issue-item-reason); font-weight: 600; }
     .issue-item-meta { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    /* DASHBOARDS BI TAB */
+    .dash-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .period-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .period-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .period-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-card h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chart-wrap { position: relative; height: 260px; width: 100%; }
 
     /* Views secundárias */
     .panel-hidden { display: none; }
@@ -297,16 +356,17 @@
     }
     .history-card h4 { font-size: 1rem; color: var(--accent-text); }
 
-    /* Modal */
+    /* Modal com suporte a 1 ou 2 Sistemas (Cavidades) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.78);
       display: none;
       justify-content: center;
       align-items: center;
       z-index: 100;
       padding: 16px;
+      overflow-y: auto;
     }
     .modal {
       background: var(--surface);
@@ -314,13 +374,47 @@
       border-radius: 12px;
       padding: 22px;
       width: 100%;
-      max-width: 480px;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
-    .modal h3 { font-size: 1.15rem; color: var(--accent-text); }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+    .modal h3 { font-size: 1.15rem; color: var(--accent-text); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .dual-toggle-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sys-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--tuti-green-bright);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sys-block.sys-2 {
+      border-left-color: var(--purple);
+    }
+    .sys-block-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
 
     .floating-footer {
       position: fixed;
@@ -337,7 +431,7 @@
     }
     .footer-inner {
       width: 100%;
-      max-width: 1380px;
+      max-width: 1420px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -371,6 +465,9 @@
       z-index: 200;
       box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     }
+    @media (max-width: 600px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -384,7 +481,7 @@
       </div>
       <div class="brand">
         <h1>Conta Certa — Controle Diário de Ocorrências <span class="tag" id="headerBadge">20 Máquinas Visíveis • 68 Cadastradas</span></h1>
-        <p>Monitoramento diário, histórico de turnos e gestão de máquinas ativas no projeto</p>
+        <p>Monitoramento diário, suporte a 2 cavidades/operadores e Dashboard BI de ocorrências</p>
       </div>
     </div>
     <div class="controls">
@@ -410,10 +507,10 @@
     <div class="kpi-card">
       <span>Máquinas no Layout</span>
       <strong id="kpiVisiveis">20</strong>
-      <small>De 68 injetoras cadastradas</small>
+      <small id="kpiSistemasTotal">20 sistemas/tablets ativos</small>
     </div>
     <div class="kpi-card">
-      <span>Sistema Funcionando (OK)</span>
+      <span>Sistemas Funcionando (OK)</span>
       <strong id="kpiOK" style="color: var(--ok);">20</strong>
       <small>Contagem e sistema operantes</small>
     </div>
@@ -431,6 +528,7 @@
 
   <div class="tabs">
     <button class="tab-btn active" id="tabMapaBtn" onclick="trocarAba('mapa')">🗺️ Layout por Área (Áreas 01 a 05)</button>
+    <button class="tab-btn" id="tabDashBtn" onclick="trocarAba('dash')">📊 Dashboards de Ocorrências (BI)</button>
     <button class="tab-btn" id="tabListaBtn" onclick="trocarAba('lista')">📋 Lista Rápida (Edição em Lote)</button>
     <button class="tab-btn" id="tabConfigBtn" onclick="trocarAba('config')">⚙️ Selecionar Máquinas no Layout (68)</button>
     <button class="tab-btn" id="tabHistBtn" onclick="trocarAba('hist')">🗂️ Histórico de Turnos Salvos</button>
@@ -447,7 +545,122 @@
     </div>
   </div>
 
-  <!-- ABA 2: LISTA EM LOTE -->
+  <!-- ABA 2: DASHBOARDS DE OCORRÊNCIAS NEGATIVAS (DIA / SEMANA / MÊS / INTERVALO) -->
+  <div id="viewDash" class="panel-hidden">
+    <div class="dash-toolbar">
+      <div>
+        <strong style="font-size:0.95rem; display:block; margin-bottom:6px;">📅 Período de Análise das Ocorrências Negativas</strong>
+        <div class="period-btns">
+          <button class="period-btn active" id="perDia" onclick="definirPeriodoDash('dia')">Dia Selecionado</button>
+          <button class="period-btn" id="perSemana" onclick="definirPeriodoDash('semana')">Últimos 7 Dias (Semana)</button>
+          <button class="period-btn" id="perMes" onclick="definirPeriodoDash('mes')">Mês Atual</button>
+          <button class="period-btn" id="perTudo" onclick="definirPeriodoDash('tudo')">Todo o Histórico</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+        <div class="field">
+          <label>Data Inicial</label>
+          <input type="date" id="dashDataIni" onchange="atualizarDashboardBI()">
+        </div>
+        <div class="field">
+          <label>Data Final</label>
+          <input type="date" id="dashDataFim" onchange="atualizarDashboardBI()">
+        </div>
+        <div class="field">
+          <label>Filtrar Turno</label>
+          <select id="dashTurnoFiltro" onchange="atualizarDashboardBI()">
+            <option value="TODOS">Todos os Turnos</option>
+            <option value="1°">1° Turno</option>
+            <option value="2°">2° Turno</option>
+            <option value="3°">3° Turno</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Filtrar Área</label>
+          <select id="dashAreaFiltro" onchange="atualizarDashboardBI()">
+            <option value="TODAS">Todas as Áreas</option>
+            <option value="Área 01">Área 01</option>
+            <option value="Área 02">Área 02</option>
+            <option value="Área 03">Área 03</option>
+            <option value="Área 04">Área 04</option>
+            <option value="Área 05">Área 05</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs Executivos do Período -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span>Total de Ocorrências Negativas</span>
+        <strong id="biTotalFalhas" style="color: var(--warn);">0</strong>
+        <small id="biPeriodoLabel">No intervalo selecionado</small>
+      </div>
+      <div class="kpi-card">
+        <span>Máquina Mais Ofensora</span>
+        <strong id="biTopMaquina" style="color: var(--amber);">-</strong>
+        <small id="biTopMaquinaSub">0 ocorrências no período</small>
+      </div>
+      <div class="kpi-card">
+        <span>Principal Motivo de Falha</span>
+        <strong id="biTopMotivo" style="font-size:1.05rem; margin-top:8px;">-</strong>
+        <small id="biTopMotivoSub">0 registros</small>
+      </div>
+      <div class="kpi-card">
+        <span>Taxa Média de Disponibilidade</span>
+        <strong id="biTaxaDisp" style="color: var(--ok);">100%</strong>
+        <small id="biTurnosAvaliados">0 turnos analisados</small>
+      </div>
+    </section>
+
+    <!-- Gráficos BI -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3><span>🏭 Top Máquinas com Mais Ocorrências (Pareto)</span></h3>
+        <div class="chart-wrap"><canvas id="chartMaquinas"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3><span>⚠️ Ocorrências por Motivo / Causa Raiz</span></h3>
+        <div class="chart-wrap"><canvas id="chartMotivos"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3><span>📈 Evolução Diária de Ocorrências Negativas</span></h3>
+        <div class="chart-wrap"><canvas id="chartEvolucao"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3><span>🧭 Distribuição por Área & Responsável</span></h3>
+        <div class="chart-wrap"><canvas id="chartAreasResp"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Tabela Analítica Completa das Ocorrências Negativas do Período -->
+    <div class="chart-card">
+      <h3 style="margin-bottom:12px;">
+        <span>📋 Histórico Detalhado de Todas as Ocorrências Negativas no Período</span>
+        <button class="btn btn-sec" style="padding:6px 12px; font-size:0.8rem;" onclick="exportarOcorrenciasPeriodoCSV()">Exportar Relatório CSV</button>
+      </h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Turno</th>
+              <th>Área</th>
+              <th>Máquina</th>
+              <th>Cavidade / Sistema</th>
+              <th>Molde</th>
+              <th>Operador (Matrícula)</th>
+              <th>Motivo da Ocorrência</th>
+              <th>Responsável</th>
+            </tr>
+          </thead>
+          <tbody id="biTabelaFalhasBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 3: LISTA EM LOTE -->
   <div id="viewLista" class="panel-hidden">
     <div class="table-wrap">
       <table>
@@ -455,6 +668,7 @@
           <tr>
             <th>Área</th>
             <th>Máquina</th>
+            <th>Cavidade / Sistema</th>
             <th>Molde</th>
             <th>Operador</th>
             <th>Matrícula</th>
@@ -467,7 +681,7 @@
     </div>
   </div>
 
-  <!-- ABA 3: ESCOLHER QUAIS DAS 68 MÁQUINAS APARECEM NO LAYOUT -->
+  <!-- ABA 4: ESCOLHER QUAIS DAS 68 MÁQUINAS APARECEM NO LAYOUT -->
   <div id="viewConfig" class="panel-hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
       <p style="color:var(--muted); font-size:0.9rem;">Marque as injetoras que estão rodando com o projeto <b>Conta Certa</b> para exibi-las no layout principal:</p>
@@ -480,10 +694,10 @@
     <div class="visibility-grid" id="configContainer"></div>
   </div>
 
-  <!-- ABA 4: HISTÓRICO DE TURNOS SALVOS -->
+  <!-- ABA 5: HISTÓRICO DE TURNOS SALVOS -->
   <div id="viewHist" class="panel-hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-      <p style="color:var(--muted); font-size:0.9rem;">Consulte ou restaure qualquer turno salvo anteriormente (ex: 02/12/2026 1° Turno):</p>
+      <p style="color:var(--muted); font-size:0.9rem;">Consulte ou restaure qualquer turno salvo anteriormente:</p>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-sec" onclick="exportarBackupJSON()">Exportar Backup (.json)</button>
         <label class="btn btn-sec" style="cursor:pointer;">
@@ -495,55 +709,108 @@
     <div class="history-grid" id="historyContainer"></div>
   </div>
 
-  <!-- MODAL DE APONTAMENTO RÁPIDO (COM INPUT MANUAL DE OCORRÊNCIA) -->
+  <!-- MODAL DE APONTAMENTO RÁPIDO (1 OU 2 SISTEMAS / CAVIDADES NA MESMA MÁQUINA) -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
-      <h3 id="modalTitulo">Injetora 550/03 — Área 02</h3>
-      
-      <div class="field">
-        <label>Ocorrência do Sistema no Turno (Selecione ou digite abaixo)</label>
-        <select id="modalOcorrenciaSelect" onchange="aoMudarSelectOcorrencia()">
-          <option value="CONTAGEM E SISTEMA OK">CONTAGEM E SISTEMA OK</option>
-          <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.">ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.</option>
-          <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET">TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET</option>
-          <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM">TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM</option>
-          <option value="__MANUAL__">✍️ OUTRA OCORRÊNCIA (DIGITAR MANUALMENTE)</option>
-        </select>
-      </div>
-
-      <div class="field" id="campoManualWrap" style="display:none;">
-        <label>Descrição Manual da Ocorrência</label>
-        <input type="text" id="modalOcorrenciaManual" placeholder="Digite o motivo da ocorrência no sistema...">
-      </div>
+      <h3>
+        <span id="modalTitulo">Injetora 550/03 — Área 02</span>
+        <span style="font-size:0.78rem; color:var(--muted);">Mesmo Molde • 1 ou 2 Cavidades</span>
+      </h3>
 
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
         <div class="field">
-          <label>Molde</label>
+          <label>Molde da Máquina</label>
           <input type="text" id="modalMolde" list="moldesDatalist">
         </div>
+        <div class="dual-toggle-box">
+          <label for="modalDual" style="font-size:0.84rem; font-weight:700; cursor:pointer;">⚙️ 2 Sistemas / Cavidades (Dir/Esq)</label>
+          <input type="checkbox" id="modalDual" style="width:18px; height:18px; cursor:pointer;" onchange="alternarModoDualModal()">
+        </div>
+      </div>
+
+      <!-- SISTEMA / CAVIDADE 1 -->
+      <div class="sys-block">
+        <div class="sys-block-title">
+          <span style="color:var(--accent-text);">Sistema 1 (Cavidade 1 / Principal)</span>
+          <input type="text" id="modalCav1" value="Cavidade Dir. (Lado A)" style="width:180px; padding:4px 8px; font-size:0.78rem;" placeholder="Ex: Carenagem Direita">
+        </div>
         <div class="field">
-          <label>Responsável</label>
-          <select id="modalResp">
-            <option value="PRODUÇÃO">PRODUÇÃO</option>
-            <option value="TI">TI</option>
-            <option value="MANUTENÇÃO">MANUTENÇÃO</option>
-            <option value="ENGENHARIA">ENGENHARIA</option>
+          <label>Ocorrência do Sistema 1</label>
+          <select id="modalOcSelect1" onchange="aoMudarSelectOc(1)">
+            <option value="CONTAGEM E SISTEMA OK">CONTAGEM E SISTEMA OK</option>
+            <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.">ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.</option>
+            <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET">TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET</option>
+            <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM">TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM</option>
+            <option value="__MANUAL__">✍️ OUTRA OCORRÊNCIA (DIGITAR MANUALMENTE)</option>
           </select>
         </div>
+        <div class="field" id="campoManualWrap1" style="display:none;">
+          <label>Descrição Manual (Sistema 1)</label>
+          <input type="text" id="modalOcManual1" placeholder="Digite o motivo da ocorrência no Sistema 1...">
+        </div>
+        <div style="display:grid; grid-template-columns: 2fr 1fr 1.2fr; gap:8px;">
+          <div class="field">
+            <label>Operador 1</label>
+            <input type="text" id="modalOp1">
+          </div>
+          <div class="field">
+            <label>Matrícula 1</label>
+            <input type="text" id="modalMat1">
+          </div>
+          <div class="field">
+            <label>Responsável 1</label>
+            <select id="modalResp1">
+              <option value="PRODUÇÃO">PRODUÇÃO</option>
+              <option value="TI">TI</option>
+              <option value="MANUTENÇÃO">MANUTENÇÃO</option>
+              <option value="ENGENHARIA">ENGENHARIA</option>
+            </select>
+          </div>
+        </div>
       </div>
 
-      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px;">
-        <div class="field">
-          <label>Operador</label>
-          <input type="text" id="modalOperador">
+      <!-- SISTEMA / CAVIDADE 2 (EXIBIDO QUANDO DUAL ESTIVER ATIVO) -->
+      <div class="sys-block sys-2" id="blocoSistema2" style="display:none;">
+        <div class="sys-block-title">
+          <span style="color:#c4b5fd;">Sistema 2 (Cavidade 2 / Oposta)</span>
+          <input type="text" id="modalCav2" value="Cavidade Esq. (Lado B)" style="width:180px; padding:4px 8px; font-size:0.78rem;" placeholder="Ex: Carenagem Esquerda">
         </div>
         <div class="field">
-          <label>Matrícula</label>
-          <input type="text" id="modalMatricula">
+          <label>Ocorrência do Sistema 2</label>
+          <select id="modalOcSelect2" onchange="aoMudarSelectOc(2)">
+            <option value="CONTAGEM E SISTEMA OK">CONTAGEM E SISTEMA OK</option>
+            <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.">ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.</option>
+            <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET">TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET</option>
+            <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM">TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM</option>
+            <option value="__MANUAL__">✍️ OUTRA OCORRÊNCIA (DIGITAR MANUALMENTE)</option>
+          </select>
+        </div>
+        <div class="field" id="campoManualWrap2" style="display:none;">
+          <label>Descrição Manual (Sistema 2)</label>
+          <input type="text" id="modalOcManual2" placeholder="Digite o motivo da ocorrência no Sistema 2...">
+        </div>
+        <div style="display:grid; grid-template-columns: 2fr 1fr 1.2fr; gap:8px;">
+          <div class="field">
+            <label>Operador 2</label>
+            <input type="text" id="modalOp2">
+          </div>
+          <div class="field">
+            <label>Matrícula 2</label>
+            <input type="text" id="modalMat2">
+          </div>
+          <div class="field">
+            <label>Responsável 2</label>
+            <select id="modalResp2">
+              <option value="PRODUÇÃO">PRODUÇÃO</option>
+              <option value="TI">TI</option>
+              <option value="MANUTENÇÃO">MANUTENÇÃO</option>
+              <option value="ENGENHARIA">ENGENHARIA</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <div class="field" style="flex-direction:row; align-items:center; gap:8px; margin-top:4px;">
+      <div class="field" style="flex-direction:row; align-items:center; gap:8px; margin-top:2px;">
         <input type="checkbox" id="modalVisible">
         <label style="text-transform:none; font-size:0.85rem; color:var(--text);">Exibir esta máquina no layout do Conta Certa</label>
       </div>
@@ -564,9 +831,16 @@
     <option value="110300">
   </datalist>
 
+  <datalist id="ocorrenciasDatalist">
+    <option value="CONTAGEM E SISTEMA OK">
+    <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.">
+    <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET">
+    <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM">
+  </datalist>
+
   <div class="floating-footer">
     <div class="footer-inner">
-      <span id="footerMsg" style="font-size:0.86rem; color:var(--muted);">Clique em qualquer máquina para registrar ocorrência (padrão ou manual).</span>
+      <span id="footerMsg" style="font-size:0.86rem; color:var(--muted);">Clique em uma máquina para registrar 1 ou 2 sistemas/cavidades e analisar os dashboards.</span>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button class="btn btn-blue" onclick="salvarSnapshotLocal()">💾 Salvar Consulta do Turno</button>
         <button class="btn btn-sec" onclick="exportarCSV()">Baixar CSV</button>
@@ -577,24 +851,9 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDx_FyS9STZFyRZdiJpYs-gweeCl84AMMiwZLmrSyWKqogVP-AyYvvRh_dPNmpQrgp/exec";
-    const STORAGE_KEY = "contagem_certa_historico_v1";
-    const CONFIG_VIS_KEY = "contagem_certa_visibilidade_v1";
-    const THEME_KEY = "contagem_certa_tema_v1";
-
-    function aplicarTemaSalvo() {
-      const tema = localStorage.getItem(THEME_KEY) || "dark";
-      const isLight = tema === "light";
-      document.body.classList.toggle("light-mode", isLight);
-      const btn = document.getElementById("btnTema");
-      if (btn) btn.textContent = isLight ? "🌙 Modo Escuro" : "☀️ Modo Claro";
-    }
-
-    function alternarTema() {
-      const isLight = !document.body.classList.contains("light-mode");
-      document.body.classList.toggle("light-mode", isLight);
-      localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
-      document.getElementById("btnTema").textContent = isLight ? "🌙 Modo Escuro" : "☀️ Modo Claro";
-    }
+    const STORAGE_KEY = "conta_certa_historico_v2";
+    const CONFIG_VIS_KEY = "conta_certa_visibilidade_v2";
+    const THEME_KEY = "conta_certa_tema_v2";
 
     const AREAS_DATA = [
   {
@@ -1371,7 +1630,7 @@
     ]
   }
 ];
-    const INITIAL_HISTORY = {"2026-12-02_1°": {"470/07": {"visible": true, "molde": "110182", "operador": "EMELLY REBECA DOS SANTOS SOUTO", "matricula": "29958", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/09": {"visible": true, "molde": "110218", "operador": "EROM VIEIRA DE MOURA", "matricula": "6340", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "450/01": {"visible": true, "molde": "110283", "operador": "PAULO SÉRGIO FERREIRA", "matricula": "31057", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/01": {"visible": true, "molde": "110183", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1200/01": {"visible": true, "molde": "110260", "operador": "ERICK GOMES RIBEIRO", "matricula": "6937", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "450/02": {"visible": true, "molde": "110247", "operador": "RAFAELA DA SILVA ANDES", "matricula": "6135", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "480/01": {"visible": true, "molde": "110300", "operador": "SADRAQUI LOPES", "matricula": "30128", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "488/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "408/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "408/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/02": {"visible": true, "molde": "110179", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1000/02": {"visible": true, "molde": "110259", "operador": "MILTON RODRIGUES DA SILVA JUNIOR", "matricula": "6495", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "550/02": {"visible": true, "molde": "110271", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "550/03": {"visible": true, "molde": "110220", "operador": "DARLYTO SILVA", "matricula": "30100", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "668/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/01": {"visible": true, "molde": "110257", "operador": "KELYTA LOPES", "matricula": "6716", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "360/01": {"visible": true, "molde": "110245", "operador": "CRISTIANE DA SILVA LIMA", "matricula": "6433", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "560/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1400/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/03": {"visible": true, "molde": "110255", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1000/01": {"visible": true, "molde": "110123", "operador": "VINICIUS DO NASCIMENTO MARQUES", "matricula": "6481", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/05": {"visible": true, "molde": "110264", "operador": "NILSSILENE SOARES DE SOUZA", "matricula": "4018", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1300/01": {"visible": true, "molde": "110223", "operador": "DARLENE OLIVEIRA SOARES", "matricula": "4553", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1400/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/02": {"visible": true, "molde": "110109", "operador": "ADRIA ESTEFHANY PEREIRA DE SOUZA", "matricula": "7256", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "250/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "200/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/09": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/07": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "120/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "280/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "320/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/01": {"visible": true, "molde": "110221", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1650/01": {"visible": true, "molde": "110287", "operador": "GERMANIO AMANCIO", "matricula": "3967", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/10": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "280/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1100/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}}, "2026-12-02_2°": {"470/07": {"visible": true, "molde": "110182", "operador": "FRANCIMAR SANTOS DE AMORIM", "matricula": "6077", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/09": {"visible": true, "molde": "110218", "operador": "SAMUEL ALBUQUERQUE FONTENELE", "matricula": "6892", "ocorrencia": "ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.", "responsavel": "PRODUÇÃO"}, "470/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "450/01": {"visible": true, "molde": "110283", "operador": "DANIEL LEONARDO BATALHA CASTRO", "matricula": "31045", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/01": {"visible": true, "molde": "110183", "operador": "VIVIANE SOARES DE CAMPOS", "matricula": "4012", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1200/01": {"visible": true, "molde": "110260", "operador": "ANTONY LAZARO CARDOSO CAVALCANTE", "matricula": "7397", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "450/02": {"visible": true, "molde": "110247", "operador": "ANTONIO CEZAR VIANA CARVALHO", "matricula": "6517", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "480/01": {"visible": true, "molde": "110300", "operador": "MAILSON DE SOUZA TEIXEIRA", "matricula": "30895", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "488/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "408/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "408/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/02": {"visible": true, "molde": "110179", "operador": "WILLIAN BARROS DE VASCONCELOS", "matricula": "31563", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1000/02": {"visible": true, "molde": "110259", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "700/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "550/02": {"visible": true, "molde": "110271", "operador": "NEIRY JANE SOUZA DA SILVA", "matricula": "7378", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "550/03": {"visible": true, "molde": "110220", "operador": "CELSO BARBOSA DE CARVALHO", "matricula": "31277", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "668/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/01": {"visible": true, "molde": "110257", "operador": "KELLE DAIANY SIAS DA SILVA", "matricula": "6514", "ocorrencia": "TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM", "responsavel": "PRODUÇÃO"}, "360/01": {"visible": true, "molde": "110245", "operador": "VICTOR GABRIEL SANTOS DE CASTRO", "matricula": "31060", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "560/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1400/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/03": {"visible": true, "molde": "110255", "operador": "RUAN BERCKUMP CARVALHO", "matricula": "28806", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1000/01": {"visible": true, "molde": "110123", "operador": "CINTIA PINTO LIMA", "matricula": "7041", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/05": {"visible": true, "molde": "110264", "operador": "SAMARA CHRYSTINA ALVES DUARTE", "matricula": "7428", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1300/01": {"visible": true, "molde": "110223", "operador": "MARCIA ANDREZA MACIEL MOREIRA", "matricula": "6080", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1050/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1400/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/02": {"visible": true, "molde": "110109", "operador": "CRISLEY TAIANE GOMES DA SILVA", "matricula": "6682", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "380/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "250/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "200/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/09": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/07": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "160/05": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "120/08": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "280/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "320/01": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "800/04": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/01": {"visible": true, "molde": "110221", "operador": "ANGELO HENRIQUE DOS SANTOS PEDROSA", "matricula": "6484", "ocorrencia": "TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET", "responsavel": "PRODUÇÃO"}, "1650/01": {"visible": true, "molde": "110287", "operador": "BRENO PEDROSA FERREIRA", "matricula": "28868", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/10": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "470/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "280/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "650/06": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "750/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1080/02": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, "1100/03": {"visible": false, "molde": "", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}}};
+    const INITIAL_HISTORY = {"2026-12-02_1°": {"470/07": {"visible": true, "molde": "110182", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "EMELLY REBECA DOS SANTOS SOUTO", "matricula": "29958", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/09": {"visible": true, "molde": "110218", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "EROM VIEIRA DE MOURA", "matricula": "6340", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "450/01": {"visible": true, "molde": "110283", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "PAULO SÉRGIO FERREIRA", "matricula": "31057", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/01": {"visible": true, "molde": "110183", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1200/01": {"visible": true, "molde": "110260", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ERICK GOMES RIBEIRO", "matricula": "6937", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "450/02": {"visible": true, "molde": "110247", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "RAFAELA DA SILVA ANDES", "matricula": "6135", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "480/01": {"visible": true, "molde": "110300", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "SADRAQUI LOPES", "matricula": "30128", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "488/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "408/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "408/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/02": {"visible": true, "molde": "110179", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1000/02": {"visible": true, "molde": "110259", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "MILTON RODRIGUES DA SILVA JUNIOR", "matricula": "6495", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "550/02": {"visible": true, "molde": "110271", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "550/03": {"visible": true, "molde": "110220", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "DARLYTO SILVA", "matricula": "30100", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "668/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/01": {"visible": true, "molde": "110257", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "KELYTA LOPES", "matricula": "6716", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "360/01": {"visible": true, "molde": "110245", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "CRISTIANE DA SILVA LIMA", "matricula": "6433", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "560/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1400/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/03": {"visible": true, "molde": "110255", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1000/01": {"visible": true, "molde": "110123", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "VINICIUS DO NASCIMENTO MARQUES", "matricula": "6481", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/05": {"visible": true, "molde": "110264", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "NILSSILENE SOARES DE SOUZA", "matricula": "4018", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1300/01": {"visible": true, "molde": "110223", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "DARLENE OLIVEIRA SOARES", "matricula": "4553", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1400/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/02": {"visible": true, "molde": "110109", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ADRIA ESTEFHANY PEREIRA DE SOUZA", "matricula": "7256", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "250/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "200/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/09": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/07": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "120/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "280/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "320/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/01": {"visible": true, "molde": "110221", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1650/01": {"visible": true, "molde": "110287", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "GERMANIO AMANCIO", "matricula": "3967", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/10": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "280/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1100/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}}, "2026-12-02_2°": {"470/07": {"visible": true, "molde": "110182", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "FRANCIMAR SANTOS DE AMORIM", "matricula": "6077", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/09": {"visible": true, "molde": "110218", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "SAMUEL ALBUQUERQUE FONTENELE", "matricula": "6892", "ocorrencia": "ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "450/01": {"visible": true, "molde": "110283", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "DANIEL LEONARDO BATALHA CASTRO", "matricula": "31045", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/01": {"visible": true, "molde": "110183", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "VIVIANE SOARES DE CAMPOS", "matricula": "4012", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1200/01": {"visible": true, "molde": "110260", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ANTONY LAZARO CARDOSO CAVALCANTE", "matricula": "7397", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "450/02": {"visible": true, "molde": "110247", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ANTONIO CEZAR VIANA CARVALHO", "matricula": "6517", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "480/01": {"visible": true, "molde": "110300", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "MAILSON DE SOUZA TEIXEIRA", "matricula": "30895", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "488/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "408/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "408/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/02": {"visible": true, "molde": "110179", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "WILLIAN BARROS DE VASCONCELOS", "matricula": "31563", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1000/02": {"visible": true, "molde": "110259", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "550/02": {"visible": true, "molde": "110271", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "NEIRY JANE SOUZA DA SILVA", "matricula": "7378", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "550/03": {"visible": true, "molde": "110220", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "CELSO BARBOSA DE CARVALHO", "matricula": "31277", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "668/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/01": {"visible": true, "molde": "110257", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "KELLE DAIANY SIAS DA SILVA", "matricula": "6514", "ocorrencia": "TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "360/01": {"visible": true, "molde": "110245", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "VICTOR GABRIEL SANTOS DE CASTRO", "matricula": "31060", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "560/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1400/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/03": {"visible": true, "molde": "110255", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "RUAN BERCKUMP CARVALHO", "matricula": "28806", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1000/01": {"visible": true, "molde": "110123", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "CINTIA PINTO LIMA", "matricula": "7041", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/05": {"visible": true, "molde": "110264", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "SAMARA CHRYSTINA ALVES DUARTE", "matricula": "7428", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1300/01": {"visible": true, "molde": "110223", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "MARCIA ANDREZA MACIEL MOREIRA", "matricula": "6080", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1400/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/02": {"visible": true, "molde": "110109", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "CRISLEY TAIANE GOMES DA SILVA", "matricula": "6682", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "250/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "200/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/09": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/07": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "120/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "280/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "320/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/01": {"visible": true, "molde": "110221", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ANGELO HENRIQUE DOS SANTOS PEDROSA", "matricula": "6484", "ocorrencia": "TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1650/01": {"visible": true, "molde": "110287", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "BRENO PEDROSA FERREIRA", "matricula": "28868", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/10": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "280/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1100/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}}, "2026-12-03_1°": {"470/07": {"visible": true, "molde": "110182", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "EMELLY REBECA DOS SANTOS SOUTO", "matricula": "29958", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/09": {"visible": true, "molde": "110218", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "EROM VIEIRA DE MOURA", "matricula": "6340", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "450/01": {"visible": true, "molde": "110283", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "PAULO SÉRGIO FERREIRA", "matricula": "31057", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/01": {"visible": true, "molde": "110183", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1200/01": {"visible": true, "molde": "110260", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ERICK GOMES RIBEIRO", "matricula": "6937", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "450/02": {"visible": true, "molde": "110247", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "RAFAELA DA SILVA ANDES", "matricula": "6135", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "480/01": {"visible": true, "molde": "110300", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "SADRAQUI LOPES", "matricula": "30128", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "488/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "408/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "408/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/02": {"visible": true, "molde": "110179", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1000/02": {"visible": true, "molde": "110259", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "MILTON RODRIGUES DA SILVA JUNIOR", "matricula": "6495", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "550/02": {"visible": true, "molde": "110271", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "550/03": {"visible": true, "molde": "110220", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "DARLYTO SILVA", "matricula": "30100", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "668/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/01": {"visible": true, "molde": "110257", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "KELYTA LOPES", "matricula": "6716", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "360/01": {"visible": true, "molde": "110245", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "CRISTIANE DA SILVA LIMA", "matricula": "6433", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "560/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1400/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/03": {"visible": true, "molde": "110255", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1000/01": {"visible": true, "molde": "110123", "dual": true, "sistemas": [{"cavidade": "Cavidade Dir. (Lado A)", "operador": "VINICIUS DO NASCIMENTO MARQUES", "matricula": "6481", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Cavidade Esq. (Lado B)", "operador": "LUCAS MENDES SILVA", "matricula": "7120", "ocorrencia": "ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.", "responsavel": "PRODUÇÃO"}]}, "1050/05": {"visible": true, "molde": "110264", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "NILSSILENE SOARES DE SOUZA", "matricula": "4018", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1300/01": {"visible": true, "molde": "110223", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "DARLENE OLIVEIRA SOARES", "matricula": "4553", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1400/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/02": {"visible": true, "molde": "110109", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ADRIA ESTEFHANY PEREIRA DE SOUZA", "matricula": "7256", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "250/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "200/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/09": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/07": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "120/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "280/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "320/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/01": {"visible": true, "molde": "110221", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET", "responsavel": "TI"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1650/01": {"visible": true, "molde": "110287", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "GERMANIO AMANCIO", "matricula": "3967", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/10": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "280/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1100/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}}, "2026-12-03_2°": {"470/07": {"visible": true, "molde": "110182", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "FRANCIMAR SANTOS DE AMORIM", "matricula": "6077", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/09": {"visible": true, "molde": "110218", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "SAMUEL ALBUQUERQUE FONTENELE", "matricula": "6892", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "450/01": {"visible": true, "molde": "110283", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "DANIEL LEONARDO BATALHA CASTRO", "matricula": "31045", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/01": {"visible": true, "molde": "110183", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "VIVIANE SOARES DE CAMPOS", "matricula": "4012", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1200/01": {"visible": true, "molde": "110260", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ANTONY LAZARO CARDOSO CAVALCANTE", "matricula": "7397", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "450/02": {"visible": true, "molde": "110247", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ANTONIO CEZAR VIANA CARVALHO", "matricula": "6517", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "480/01": {"visible": true, "molde": "110300", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "MAILSON DE SOUZA TEIXEIRA", "matricula": "30895", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "488/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "408/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "408/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/02": {"visible": true, "molde": "110179", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "WILLIAN BARROS DE VASCONCELOS", "matricula": "31563", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1000/02": {"visible": true, "molde": "110259", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "700/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "550/02": {"visible": true, "molde": "110271", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "NEIRY JANE SOUZA DA SILVA", "matricula": "7378", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "550/03": {"visible": true, "molde": "110220", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "CELSO BARBOSA DE CARVALHO", "matricula": "31277", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "668/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/01": {"visible": true, "molde": "110257", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "KELLE DAIANY SIAS DA SILVA", "matricula": "6514", "ocorrencia": "TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM", "responsavel": "MANUTENÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "360/01": {"visible": true, "molde": "110245", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "VICTOR GABRIEL SANTOS DE CASTRO", "matricula": "31060", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "560/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1400/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/03": {"visible": true, "molde": "110255", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "RUAN BERCKUMP CARVALHO", "matricula": "28806", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1000/01": {"visible": true, "molde": "110123", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "CINTIA PINTO LIMA", "matricula": "7041", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/05": {"visible": true, "molde": "110264", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "SAMARA CHRYSTINA ALVES DUARTE", "matricula": "7428", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1300/01": {"visible": true, "molde": "110223", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "MARCIA ANDREZA MACIEL MOREIRA", "matricula": "6080", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1050/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1400/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/02": {"visible": true, "molde": "110109", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "CRISLEY TAIANE GOMES DA SILVA", "matricula": "6682", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "380/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "250/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "200/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/09": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/07": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "160/05": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "120/08": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "280/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "320/01": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "800/04": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/01": {"visible": true, "molde": "110221", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "ANGELO HENRIQUE DOS SANTOS PEDROSA", "matricula": "6484", "ocorrencia": "TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1650/01": {"visible": true, "molde": "110287", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "BRENO PEDROSA FERREIRA", "matricula": "28868", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/10": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "470/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "280/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "650/06": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "750/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1080/02": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}, "1100/03": {"visible": false, "molde": "", "dual": false, "sistemas": [{"cavidade": "Sistema 1 (Principal)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}, {"cavidade": "Sistema 2 (Cavidade 2)", "operador": "", "matricula": "", "ocorrencia": "CONTAGEM E SISTEMA OK", "responsavel": "PRODUÇÃO"}]}}};
 
     const OCORRENCIAS_PADRAO = [
       "CONTAGEM E SISTEMA OK",
@@ -1382,12 +1641,31 @@
 
     let maquinas = [];
     let editIndex = null;
+    let chartsBI = {};
+
+    function aplicarTemaSalvo() {
+      const tema = localStorage.getItem(THEME_KEY) || "dark";
+      const isLight = tema === "light";
+      document.body.classList.toggle("light-mode", isLight);
+      const btn = document.getElementById("btnTema");
+      if (btn) btn.textContent = isLight ? "🌙 Modo Escuro" : "☀️ Modo Claro";
+    }
+
+    function alternarTema() {
+      const isLight = !document.body.classList.contains("light-mode");
+      document.body.classList.toggle("light-mode", isLight);
+      localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
+      document.getElementById("btnTema").textContent = isLight ? "🌙 Modo Escuro" : "☀️ Modo Claro";
+      if (document.getElementById("viewDash").style.display === "block") {
+        atualizarDashboardBI();
+      }
+    }
 
     function getHistorico() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_HISTORY));
-        return { ...INITIAL_HISTORY };
+        return JSON.parse(JSON.stringify(INITIAL_HISTORY));
       }
       return JSON.parse(raw);
     }
@@ -1414,16 +1692,19 @@
             mat1: m.mat1,
             op2: m.op2,
             mat2: m.mat2,
-            operador: m.op1,
-            matricula: m.mat1,
-            ocorrencia: "CONTAGEM E SISTEMA OK",
-            responsavel: "PRODUÇÃO"
+            dual: false,
+            sistemas: [
+              { cavidade: "Sistema 1 (Principal)", operador: m.op1, matricula: m.mat1, ocorrencia: "CONTAGEM E SISTEMA OK", responsavel: "PRODUÇÃO" },
+              { cavidade: "Sistema 2 (Cavidade 2)", operador: "", matricula: "", ocorrencia: "CONTAGEM E SISTEMA OK", responsavel: "PRODUÇÃO" }
+            ]
           });
         });
       });
 
       const hoje = new Date().toISOString().split("T")[0];
       document.getElementById("dataChecklist").value = hoje;
+      document.getElementById("dashDataIni").value = hoje;
+      document.getElementById("dashDataFim").value = hoje;
       verificarCarregamentoAutomatico();
     }
 
@@ -1455,30 +1736,31 @@
     function aplicarDefaultsTurno() {
       const turno = document.getElementById("turnoChecklist").value;
       maquinas.forEach(m => {
-        m.ocorrencia = "CONTAGEM E SISTEMA OK";
-        m.responsavel = "PRODUÇÃO";
-        if (turno === "1°") {
-          m.operador = m.op1;
-          m.matricula = m.mat1;
-        } else if (turno === "2°") {
-          m.operador = m.op2;
-          m.matricula = m.mat2;
-        } else {
-          m.operador = "";
-          m.matricula = "";
-        }
+        m.dual = false;
+        const opPadrao = turno === "1°" ? m.op1 : (turno === "2°" ? m.op2 : "");
+        const matPadrao = turno === "1°" ? m.mat1 : (turno === "2°" ? m.mat2 : "");
+        m.sistemas = [
+          { cavidade: "Sistema 1 (Principal)", operador: opPadrao, matricula: matPadrao, ocorrencia: "CONTAGEM E SISTEMA OK", responsavel: "PRODUÇÃO" },
+          { cavidade: "Sistema 2 (Cavidade 2)", operador: "", matricula: "", ocorrencia: "CONTAGEM E SISTEMA OK", responsavel: "PRODUÇÃO" }
+        ];
       });
     }
 
     function aplicarSnapshot(snap) {
       maquinas.forEach(m => {
         if (snap[m.maq]) {
-          m.visible = snap[m.maq].visible;
-          m.molde = snap[m.maq].molde || "";
-          m.operador = snap[m.maq].operador || "";
-          m.matricula = snap[m.maq].matricula || "";
-          m.ocorrencia = snap[m.maq].ocorrencia || "CONTAGEM E SISTEMA OK";
-          m.responsavel = snap[m.maq].responsavel || "PRODUÇÃO";
+          const s = snap[m.maq];
+          m.visible = s.visible;
+          m.molde = s.molde || "";
+          m.dual = Boolean(s.dual);
+          if (Array.isArray(s.sistemas) && s.sistemas.length >= 2) {
+            m.sistemas = JSON.parse(JSON.stringify(s.sistemas));
+          } else {
+            m.sistemas = [
+              { cavidade: "Sistema 1 (Principal)", operador: s.operador || "", matricula: s.matricula || "", ocorrencia: s.ocorrencia || "CONTAGEM E SISTEMA OK", responsavel: s.responsavel || "PRODUÇÃO" },
+              { cavidade: "Sistema 2 (Cavidade 2)", operador: "", matricula: "", ocorrencia: "CONTAGEM E SISTEMA OK", responsavel: "PRODUÇÃO" }
+            ];
+          }
         }
       });
     }
@@ -1497,10 +1779,8 @@
         snap[m.maq] = {
           visible: m.visible,
           molde: m.molde,
-          operador: m.operador,
-          matricula: m.matricula,
-          ocorrencia: m.ocorrencia,
-          responsavel: m.responsavel
+          dual: m.dual,
+          sistemas: JSON.parse(JSON.stringify(m.sistemas))
         };
       });
       hist[key] = snap;
@@ -1526,10 +1806,17 @@
 
     function resetarVisiveisOK() {
       maquinas.forEach(m => {
-        if (m.visible) m.ocorrencia = "CONTAGEM E SISTEMA OK";
+        if (m.visible) {
+          m.sistemas[0].ocorrencia = "CONTAGEM E SISTEMA OK";
+          m.sistemas[1].ocorrencia = "CONTAGEM E SISTEMA OK";
+        }
       });
       renderizarTudo();
       mostrarToast("Máquinas visíveis resetadas para OK!", true);
+    }
+
+    function getSistemasAtivosMaquina(m) {
+      return m.dual ? [m.sistemas[0], m.sistemas[1]] : [m.sistemas[0]];
     }
 
     function renderizarMapa() {
@@ -1539,14 +1826,14 @@
       const areasNomes = ["Área 01", "Área 02", "Área 03", "Área 04", "Área 05"];
       areasNomes.forEach(areaNome => {
         const lista = maquinas.filter(x => x.area === areaNome && x.visible);
-        const okCount = lista.filter(x => x.ocorrencia === "CONTAGEM E SISTEMA OK").length;
+        const okMaqCount = lista.filter(x => getSistemasAtivosMaquina(x).every(s => s.ocorrencia === "CONTAGEM E SISTEMA OK")).length;
 
         const box = document.createElement("div");
         box.className = "area-box";
         box.innerHTML = `
           <div class="area-header">
             <h2>${areaNome}</h2>
-            <span class="area-stats">OK: <b style="color:var(--ok)">${okCount}</b> / ${lista.length}</span>
+            <span class="area-stats">OK: <b style="color:var(--ok)">${okMaqCount}</b> / ${lista.length}</span>
           </div>
           <div class="machines-grid"></div>
         `;
@@ -1559,48 +1846,71 @@
           lista.forEach(m => {
             const idx = maquinas.indexOf(m);
             const tile = document.createElement("div");
-            const isOK = m.ocorrencia === "CONTAGEM E SISTEMA OK";
+            const ativos = getSistemasAtivosMaquina(m);
+            const falhasSys = ativos.filter(s => s.ocorrencia !== "CONTAGEM E SISTEMA OK");
+            const isOK = falhasSys.length === 0;
+
             tile.className = `m-tile ${isOK ? "st-ok" : "st-issue"}`;
             tile.onclick = () => abrirModal(idx);
 
-            const labelStatus = isOK
-              ? "✅ OK"
-              : `⚠️ ${m.ocorrencia.length > 26 ? m.ocorrencia.substring(0, 26) + "..." : m.ocorrencia}`;
+            let labelStatus = "✅ OK";
+            if (!isOK) {
+              if (m.dual && falhasSys.length === 2) {
+                labelStatus = "⚠️ 2 SISTEMAS COM FALHA";
+              } else {
+                const f = falhasSys[0];
+                const prefix = m.dual ? `[${f.cavidade.split(" ")[0]}] ` : "";
+                const txt = prefix + f.ocorrencia;
+                labelStatus = `⚠️ ${txt.length > 26 ? txt.substring(0, 26) + "..." : txt}`;
+              }
+            } else if (m.dual) {
+              labelStatus = "✅ 2 CAV. OK";
+            }
 
             tile.innerHTML = `
+              ${m.dual ? '<span class="m-dual-badge" title="2 Sistemas/Cavidades nesta máquina">2x</span>' : ''}
               <div>
                 <span class="m-code">${m.maq}</span>
                 <span class="m-molde">Molde: ${m.molde || "-"}</span>
               </div>
-              <span class="m-status" title="${m.ocorrencia}">${labelStatus}</span>
+              <span class="m-status" title="${falhasSys.map(f => f.cavidade + ': ' + f.ocorrencia).join(' | ') || 'OK'}">${labelStatus}</span>
             `;
             grid.appendChild(tile);
           });
         }
       });
 
-      const falhas = maquinas.filter(m => m.visible && m.ocorrencia !== "CONTAGEM E SISTEMA OK");
+      // Painel de Ocorrências Negativas no Layout
+      const falhasDetalhadas = [];
+      maquinas.filter(m => m.visible).forEach(m => {
+        const idx = maquinas.indexOf(m);
+        getSistemasAtivosMaquina(m).forEach(s => {
+          if (s.ocorrencia !== "CONTAGEM E SISTEMA OK") {
+            falhasDetalhadas.push({ maq: m.maq, area: m.area, molde: m.molde, dual: m.dual, sys: s, idx });
+          }
+        });
+      });
+
       const painel = document.getElementById("painelOcorrencias");
       const listaPainel = document.getElementById("listaOcorrenciasPainel");
-      document.getElementById("countOcorrenciasPainel").textContent = falhas.length;
+      document.getElementById("countOcorrenciasPainel").textContent = falhasDetalhadas.length;
 
-      if (falhas.length === 0) {
+      if (falhasDetalhadas.length === 0) {
         painel.style.display = "none";
       } else {
         painel.style.display = "block";
         listaPainel.innerHTML = "";
-        falhas.forEach(f => {
-          const idx = maquinas.indexOf(f);
+        falhasDetalhadas.forEach(f => {
           const card = document.createElement("div");
           card.className = "issue-item";
-          card.onclick = () => abrirModal(idx);
+          card.onclick = () => abrirModal(f.idx);
           card.innerHTML = `
             <div class="issue-item-header">
-              <span>🏭 ${f.maq} (${f.area})</span>
-              <span style="font-size:0.75rem; background:rgba(0,0,0,0.3); padding:2px 8px; border-radius:4px;">Resp: ${f.responsavel}</span>
+              <span>🏭 ${f.maq} (${f.area}) ${f.dual ? '• ' + f.sys.cavidade : ''}</span>
+              <span style="font-size:0.75rem; background:rgba(0,0,0,0.3); padding:2px 8px; border-radius:4px;">Resp: ${f.sys.responsavel}</span>
             </div>
-            <div class="issue-item-reason">Motivo: ${f.ocorrencia}</div>
-            <div class="issue-item-meta">Molde: ${f.molde || "-"} • Operador: ${f.operador || "Não informado"}</div>
+            <div class="issue-item-reason">Motivo: ${f.sys.ocorrencia}</div>
+            <div class="issue-item-meta">Molde: ${f.molde || "-"} • Operador: ${f.sys.operador || "Não informado"}</div>
           `;
           listaPainel.appendChild(card);
         });
@@ -1612,29 +1922,33 @@
       tbody.innerHTML = "";
       maquinas.filter(m => m.visible).forEach(m => {
         const idx = maquinas.indexOf(m);
-        const isOK = m.ocorrencia === "CONTAGEM E SISTEMA OK";
-        const tr = document.createElement("tr");
-        if (!isOK) tr.className = "row-issue";
+        const ativos = getSistemasAtivosMaquina(m);
+        ativos.forEach((s, sIdx) => {
+          const isOK = s.ocorrencia === "CONTAGEM E SISTEMA OK";
+          const tr = document.createElement("tr");
+          if (!isOK) tr.className = "row-issue";
 
-        tr.innerHTML = `
-          <td>${m.area}</td>
-          <td><strong>${m.maq}</strong></td>
-          <td><input type="text" value="${m.molde}" list="moldesDatalist" style="width:90px" onchange="maquinas[${idx}].molde = this.value"></td>
-          <td><input type="text" value="${m.operador}" style="width:195px" onchange="maquinas[${idx}].operador = this.value"></td>
-          <td><input type="text" value="${m.matricula}" style="width:80px" onchange="maquinas[${idx}].matricula = this.value"></td>
-          <td>
-            <input type="text" value="${m.ocorrencia}" list="ocorrenciasDatalist" style="width:310px" onchange="maquinas[${idx}].ocorrencia = this.value.trim().toUpperCase() || 'CONTAGEM E SISTEMA OK'; renderizarTudo();">
-          </td>
-          <td>
-            <select onchange="maquinas[${idx}].responsavel = this.value">
-              <option value="PRODUÇÃO" ${m.responsavel === "PRODUÇÃO" ? "selected" : ""}>PRODUÇÃO</option>
-              <option value="TI" ${m.responsavel === "TI" ? "selected" : ""}>TI</option>
-              <option value="MANUTENÇÃO" ${m.responsavel === "MANUTENÇÃO" ? "selected" : ""}>MANUTENÇÃO</option>
-              <option value="ENGENHARIA" ${m.responsavel === "ENGENHARIA" ? "selected" : ""}>ENGENHARIA</option>
-            </select>
-          </td>
-        `;
-        tbody.appendChild(tr);
+          tr.innerHTML = `
+            <td>${m.area}</td>
+            <td><strong>${m.maq}</strong> ${m.dual ? '<span style="font-size:0.7rem; background:var(--purple); color:#fff; padding:1px 5px; border-radius:4px;">2x</span>' : ''}</td>
+            <td style="font-size:0.78rem; color:var(--muted);">${m.dual ? s.cavidade : 'Único'}</td>
+            <td><input type="text" value="${m.molde}" list="moldesDatalist" style="width:85px" onchange="maquinas[${idx}].molde = this.value; renderizarMapa();"></td>
+            <td><input type="text" value="${s.operador}" style="width:185px" onchange="maquinas[${idx}].sistemas[${sIdx}].operador = this.value"></td>
+            <td><input type="text" value="${s.matricula}" style="width:75px" onchange="maquinas[${idx}].sistemas[${sIdx}].matricula = this.value"></td>
+            <td>
+              <input type="text" value="${s.ocorrencia}" list="ocorrenciasDatalist" style="width:290px" onchange="maquinas[${idx}].sistemas[${sIdx}].ocorrencia = this.value.trim().toUpperCase() || 'CONTAGEM E SISTEMA OK'; renderizarTudo();">
+            </td>
+            <td>
+              <select onchange="maquinas[${idx}].sistemas[${sIdx}].responsavel = this.value; renderizarMapa();">
+                <option value="PRODUÇÃO" ${s.responsavel === "PRODUÇÃO" ? "selected" : ""}>PRODUÇÃO</option>
+                <option value="TI" ${s.responsavel === "TI" ? "selected" : ""}>TI</option>
+                <option value="MANUTENÇÃO" ${s.responsavel === "MANUTENÇÃO" ? "selected" : ""}>MANUTENÇÃO</option>
+                <option value="ENGENHARIA" ${s.responsavel === "ENGENHARIA" ? "selected" : ""}>ENGENHARIA</option>
+              </select>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
       });
     }
 
@@ -1707,16 +2021,24 @@
       chaves.forEach(k => {
         const [dataStr, turnoStr] = k.split("_");
         const snap = hist[k];
-        const maqsVis = Object.values(snap).filter(x => x.visible);
-        const okCount = maqsVis.filter(x => x.ocorrencia === "CONTAGEM E SISTEMA OK").length;
-        const falhasCount = maqsVis.length - okCount;
+        let totalSys = 0, okSys = 0, falhasSys = 0;
+
+        Object.values(snap).forEach(item => {
+          if (!item.visible) return;
+          const sysList = item.dual && Array.isArray(item.sistemas) ? item.sistemas : [item.sistemas ? item.sistemas[0] : item];
+          sysList.forEach(s => {
+            totalSys++;
+            if ((s.ocorrencia || "CONTAGEM E SISTEMA OK") === "CONTAGEM E SISTEMA OK") okSys++;
+            else falhasSys++;
+          });
+        });
 
         const card = document.createElement("div");
         card.className = "history-card";
         card.innerHTML = `
           <h4>📅 ${dataStr.split("-").reverse().join("/")} — ${turnoStr} Turno</h4>
           <p style="font-size:0.84rem; color:var(--muted);">
-            Máquinas ativas: <b>${maqsVis.length}</b> | OK: <b style="color:var(--ok)">${okCount}</b> | Falhas: <b style="color:var(--warn)">${falhasCount}</b>
+            Sistemas: <b>${totalSys}</b> | OK: <b style="color:var(--ok)">${okSys}</b> | Falhas: <b style="color:var(--warn)">${falhasSys}</b>
           </p>
           <div style="display:flex; gap:8px; margin-top:4px;">
             <button class="btn" style="padding:6px 12px; font-size:0.8rem;" onclick="abrirDoHistorico('${dataStr}', '${turnoStr}')">Abrir Consulta</button>
@@ -1772,14 +2094,22 @@
 
     function atualizarKPIs() {
       const visiveis = maquinas.filter(m => m.visible);
-      const ok = visiveis.filter(m => m.ocorrencia === "CONTAGEM E SISTEMA OK");
-      const falhas = visiveis.filter(m => m.ocorrencia !== "CONTAGEM E SISTEMA OK");
+      let totalSys = 0, okSys = 0, falhasSys = 0;
+
+      visiveis.forEach(m => {
+        getSistemasAtivosMaquina(m).forEach(s => {
+          totalSys++;
+          if (s.ocorrencia === "CONTAGEM E SISTEMA OK") okSys++;
+          else falhasSys++;
+        });
+      });
 
       document.getElementById("kpiVisiveis").textContent = visiveis.length;
+      document.getElementById("kpiSistemasTotal").textContent = `${totalSys} sistemas/tablets ativos`;
       document.getElementById("headerBadge").textContent = `${visiveis.length} Máquinas Visíveis • 68 Cadastradas`;
-      document.getElementById("kpiOK").textContent = ok.length;
-      document.getElementById("kpiFalhas").textContent = falhas.length;
-      const disp = visiveis.length > 0 ? ((ok.length / visiveis.length) * 100).toFixed(1).replace(".", ",") + "%" : "0%";
+      document.getElementById("kpiOK").textContent = okSys;
+      document.getElementById("kpiFalhas").textContent = falhasSys;
+      const disp = totalSys > 0 ? ((okSys / totalSys) * 100).toFixed(1).replace(".", ",") + "%" : "0%";
       document.getElementById("kpiDisp").textContent = disp;
     }
 
@@ -1789,55 +2119,84 @@
       renderizarConfig();
       renderizarHistorico();
       atualizarKPIs();
+      if (document.getElementById("viewDash").style.display === "block") {
+        atualizarDashboardBI();
+      }
     }
 
     function trocarAba(aba) {
       document.getElementById("viewMapa").style.display = aba === "mapa" ? "block" : "none";
+      document.getElementById("viewDash").style.display = aba === "dash" ? "block" : "none";
       document.getElementById("viewLista").style.display = aba === "lista" ? "block" : "none";
       document.getElementById("viewConfig").style.display = aba === "config" ? "block" : "none";
       document.getElementById("viewHist").style.display = aba === "hist" ? "block" : "none";
 
       document.getElementById("tabMapaBtn").classList.toggle("active", aba === "mapa");
+      document.getElementById("tabDashBtn").classList.toggle("active", aba === "dash");
       document.getElementById("tabListaBtn").classList.toggle("active", aba === "lista");
       document.getElementById("tabConfigBtn").classList.toggle("active", aba === "config");
       document.getElementById("tabHistBtn").classList.toggle("active", aba === "hist");
+
+      if (aba === "dash") {
+        atualizarDashboardBI();
+      }
     }
 
+    // =========================================================================
+    // MODAL: 1 OU 2 SISTEMAS (CAVIDADES) NA MESMA MÁQUINA
+    // =========================================================================
     function abrirModal(idx) {
       editIndex = idx;
       const m = maquinas[idx];
       document.getElementById("modalTitulo").textContent = `Injetora ${m.maq} — ${m.area}`;
-
-      const sel = document.getElementById("modalOcorrenciaSelect");
-      const manualWrap = document.getElementById("campoManualWrap");
-      const manualInput = document.getElementById("modalOcorrenciaManual");
-
-      if (OCORRENCIAS_PADRAO.includes(m.ocorrencia)) {
-        sel.value = m.ocorrencia;
-        manualWrap.style.display = "none";
-        manualInput.value = "";
-      } else {
-        sel.value = "__MANUAL__";
-        manualWrap.style.display = "flex";
-        manualInput.value = m.ocorrencia;
-      }
-
       document.getElementById("modalMolde").value = m.molde;
-      document.getElementById("modalResp").value = m.responsavel;
-      document.getElementById("modalOperador").value = m.operador;
-      document.getElementById("modalMatricula").value = m.matricula;
+      document.getElementById("modalDual").checked = m.dual;
       document.getElementById("modalVisible").checked = m.visible;
+
+      preencherCamposSistemaModal(1, m.sistemas[0]);
+      preencherCamposSistemaModal(2, m.sistemas[1]);
+      alternarModoDualModal();
+
       document.getElementById("modalBackdrop").style.display = "flex";
     }
 
-    function aoMudarSelectOcorrencia() {
-      const val = document.getElementById("modalOcorrenciaSelect").value;
-      const manualWrap = document.getElementById("campoManualWrap");
-      if (val === "__MANUAL__") {
-        manualWrap.style.display = "flex";
-        document.getElementById("modalOcorrenciaManual").focus();
+    function preencherCamposSistemaModal(num, sys) {
+      document.getElementById(`modalCav${num}`).value = sys.cavidade || (num === 1 ? "Cavidade Dir. (Lado A)" : "Cavidade Esq. (Lado B)");
+      const sel = document.getElementById(`modalOcSelect${num}`);
+      const wrap = document.getElementById(`campoManualWrap${num}`);
+      const manual = document.getElementById(`modalOcManual${num}`);
+
+      if (OCORRENCIAS_PADRAO.includes(sys.ocorrencia)) {
+        sel.value = sys.ocorrencia;
+        wrap.style.display = "none";
+        manual.value = "";
       } else {
-        manualWrap.style.display = "none";
+        sel.value = "__MANUAL__";
+        wrap.style.display = "flex";
+        manual.value = sys.ocorrencia;
+      }
+
+      document.getElementById(`modalOp${num}`).value = sys.operador || "";
+      document.getElementById(`modalMat${num}`).value = sys.matricula || "";
+      document.getElementById(`modalResp${num}`).value = sys.responsavel || "PRODUÇÃO";
+    }
+
+    function alternarModoDualModal() {
+      const isDual = document.getElementById("modalDual").checked;
+      document.getElementById("blocoSistema2").style.display = isDual ? "flex" : "none";
+      if (isDual && document.getElementById("modalCav1").value === "Sistema 1 (Principal)") {
+        document.getElementById("modalCav1").value = "Cavidade Dir. (Lado A)";
+      }
+    }
+
+    function aoMudarSelectOc(num) {
+      const val = document.getElementById(`modalOcSelect${num}`).value;
+      const wrap = document.getElementById(`campoManualWrap${num}`);
+      if (val === "__MANUAL__") {
+        wrap.style.display = "flex";
+        document.getElementById(`modalOcManual${num}`).focus();
+      } else {
+        wrap.style.display = "none";
       }
     }
 
@@ -1845,29 +2204,332 @@
       document.getElementById("modalBackdrop").style.display = "none";
     }
 
+    function lerSistemaModal(num) {
+      const selVal = document.getElementById(`modalOcSelect${num}`).value;
+      let oc = selVal;
+      if (selVal === "__MANUAL__") {
+        oc = document.getElementById(`modalOcManual${num}`).value.trim().toUpperCase() || "CONTAGEM E SISTEMA OK";
+      }
+      return {
+        cavidade: document.getElementById(`modalCav${num}`).value.trim() || `Sistema ${num}`,
+        operador: document.getElementById(`modalOp${num}`).value.trim().toUpperCase(),
+        matricula: document.getElementById(`modalMat${num}`).value.trim(),
+        ocorrencia: oc,
+        responsavel: document.getElementById(`modalResp${num}`).value
+      };
+    }
+
     function salvarModal() {
       if (editIndex === null) return;
       const m = maquinas[editIndex];
-      const selVal = document.getElementById("modalOcorrenciaSelect").value;
-
-      if (selVal === "__MANUAL__") {
-        const txt = document.getElementById("modalOcorrenciaManual").value.trim().toUpperCase();
-        m.ocorrencia = txt || "CONTAGEM E SISTEMA OK";
-      } else {
-        m.ocorrencia = selVal;
-      }
-
       m.molde = document.getElementById("modalMolde").value.trim();
-      m.responsavel = document.getElementById("modalResp").value;
-      m.operador = document.getElementById("modalOperador").value.trim().toUpperCase();
-      m.matricula = document.getElementById("modalMatricula").value.trim();
+      m.dual = document.getElementById("modalDual").checked;
       m.visible = document.getElementById("modalVisible").checked;
+      m.sistemas[0] = lerSistemaModal(1);
+      m.sistemas[1] = lerSistemaModal(2);
 
       salvarPreferenciaVisibilidade();
       fecharModal();
       renderizarTudo();
     }
 
+    // =========================================================================
+    // DASHBOARDS BI DE OCORRÊNCIAS NEGATIVAS (DIA / SEMANA / MÊS / INTERVALO)
+    // =========================================================================
+    function definirPeriodoDash(tipo) {
+      ["perDia", "perSemana", "perMes", "perTudo"].forEach(id => document.getElementById(id).classList.remove("active"));
+      const baseStr = document.getElementById("dataChecklist").value || new Date().toISOString().split("T")[0];
+      const baseDate = new Date(baseStr + "T12:00:00");
+
+      if (tipo === "dia") {
+        document.getElementById("perDia").classList.add("active");
+        document.getElementById("dashDataIni").value = baseStr;
+        document.getElementById("dashDataFim").value = baseStr;
+      } else if (tipo === "semana") {
+        document.getElementById("perSemana").classList.add("active");
+        const ini = new Date(baseDate);
+        ini.setDate(ini.getDate() - 6);
+        document.getElementById("dashDataIni").value = ini.toISOString().split("T")[0];
+        document.getElementById("dashDataFim").value = baseStr;
+      } else if (tipo === "mes") {
+        document.getElementById("perMes").classList.add("active");
+        const ini = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1);
+        document.getElementById("dashDataIni").value = ini.toISOString().split("T")[0];
+        document.getElementById("dashDataFim").value = baseStr;
+      } else {
+        document.getElementById("perTudo").classList.add("active");
+        document.getElementById("dashDataIni").value = "2020-01-01";
+        document.getElementById("dashDataFim").value = "2099-12-31";
+      }
+      atualizarDashboardBI();
+    }
+
+    function coletarDadosBI() {
+      const ini = document.getElementById("dashDataIni").value || "2020-01-01";
+      const fim = document.getElementById("dashDataFim").value || "2099-12-31";
+      const turnoFiltro = document.getElementById("dashTurnoFiltro").value;
+      const areaFiltro = document.getElementById("dashAreaFiltro").value;
+
+      const hist = getHistorico();
+      // Inclui também o estado atual da tela caso ainda não tenha sido salvo
+      const chaveAtual = chaveTurnoAtual();
+      const combinado = { ...hist };
+      if (!combinado[chaveAtual]) {
+        const snapAtual = {};
+        maquinas.forEach(m => {
+          snapAtual[m.maq] = { visible: m.visible, molde: m.molde, dual: m.dual, sistemas: m.sistemas };
+        });
+        combinado[chaveAtual] = snapAtual;
+      }
+
+      const areaLookup = {};
+      maquinas.forEach(m => { areaLookup[m.maq] = m.area; });
+
+      const falhas = [];
+      let totalSistemasAvaliados = 0;
+      let totalSistemasOK = 0;
+      let turnosCount = 0;
+
+      Object.keys(combinado).sort().forEach(k => {
+        const [dataStr, turnoStr] = k.split("_");
+        if (dataStr < ini || dataStr > fim) return;
+        if (turnoFiltro !== "TODOS" && turnoStr !== turnoFiltro) return;
+
+        turnosCount++;
+        const snap = combinado[k];
+        Object.keys(snap).forEach(maqCode => {
+          const item = snap[maqCode];
+          if (!item.visible) return;
+          const area = areaLookup[maqCode] || "Área N/D";
+          if (areaFiltro !== "TODAS" && area !== areaFiltro) return;
+
+          const sysList = item.dual && Array.isArray(item.sistemas)
+            ? item.sistemas
+            : [item.sistemas ? item.sistemas[0] : item];
+
+          sysList.forEach(s => {
+            totalSistemasAvaliados++;
+            const oc = (s.ocorrencia || "CONTAGEM E SISTEMA OK").trim();
+            if (oc === "CONTAGEM E SISTEMA OK") {
+              totalSistemasOK++;
+            } else {
+              falhas.push({
+                data: dataStr,
+                turno: turnoStr,
+                area: area,
+                maq: maqCode,
+                cavidade: item.dual ? (s.cavidade || "Cavidade") : "Único",
+                molde: item.molde || "-",
+                operador: s.operador || "-",
+                matricula: s.matricula || "-",
+                ocorrencia: oc,
+                responsavel: s.responsavel || "PRODUÇÃO"
+              });
+            }
+          });
+        });
+      });
+
+      return { falhas, totalSistemasAvaliados, totalSistemasOK, turnosCount, ini, fim };
+    }
+
+    function atualizarDashboardBI() {
+      const { falhas, totalSistemasAvaliados, totalSistemasOK, turnosCount, ini, fim } = coletarDadosBI();
+
+      // KPIs
+      document.getElementById("biTotalFalhas").textContent = falhas.length;
+      document.getElementById("biPeriodoLabel").textContent = ini === "2020-01-01" ? "Todo o histórico" : `${ini.split("-").reverse().join("/")} até ${fim.split("-").reverse().join("/")}`;
+
+      const taxa = totalSistemasAvaliados > 0 ? ((totalSistemasOK / totalSistemasAvaliados) * 100).toFixed(1).replace(".", ",") + "%" : "100%";
+      document.getElementById("biTaxaDisp").textContent = taxa;
+      document.getElementById("biTurnosAvaliados").textContent = `${turnosCount} turno(s) / ${totalSistemasAvaliados} sistemas`;
+
+      // Contagens agrupadas
+      const porMaq = {};
+      const porMotivo = {};
+      const porDia = {};
+      const porArea = {};
+
+      falhas.forEach(f => {
+        porMaq[f.maq] = (porMaq[f.maq] || 0) + 1;
+        porMotivo[f.ocorrencia] = (porMotivo[f.ocorrencia] || 0) + 1;
+        porDia[f.data] = (porDia[f.data] || 0) + 1;
+        porArea[f.area] = (porArea[f.area] || 0) + 1;
+      });
+
+      const topMaqEntry = Object.entries(porMaq).sort((a, b) => b[1] - a[1])[0];
+      if (topMaqEntry) {
+        document.getElementById("biTopMaquina").textContent = topMaqEntry[0];
+        document.getElementById("biTopMaquinaSub").textContent = `${topMaqEntry[1]} ocorrência(s) no período`;
+      } else {
+        document.getElementById("biTopMaquina").textContent = "Nenhuma";
+        document.getElementById("biTopMaquinaSub").textContent = "0 ocorrências no período";
+      }
+
+      const topMotivoEntry = Object.entries(porMotivo).sort((a, b) => b[1] - a[1])[0];
+      if (topMotivoEntry) {
+        document.getElementById("biTopMotivo").textContent = topMotivoEntry[0];
+        document.getElementById("biTopMotivoSub").textContent = `${topMotivoEntry[1]} registro(s)`;
+      } else {
+        document.getElementById("biTopMotivo").textContent = "100% Operante";
+        document.getElementById("biTopMotivoSub").textContent = "Sem falhas negativas";
+      }
+
+      // Tabela detalhada
+      const tbody = document.getElementById("biTabelaFalhasBody");
+      tbody.innerHTML = "";
+      if (falhas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:18px;">Nenhuma ocorrência negativa registrada para os filtros selecionados.</td></tr>`;
+      } else {
+        falhas.forEach(f => {
+          const tr = document.createElement("tr");
+          tr.className = "row-issue";
+          tr.innerHTML = `
+            <td>${f.data.split("-").reverse().join("/")}</td>
+            <td>${f.turno}</td>
+            <td>${f.area}</td>
+            <td><strong>${f.maq}</strong></td>
+            <td>${f.cavidade}</td>
+            <td>${f.molde}</td>
+            <td>${f.operador} (${f.matricula})</td>
+            <td style="font-weight:600; color:var(--issue-item-reason);">${f.ocorrencia}</td>
+            <td><strong>${f.responsavel}</strong></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      renderizarGraficosBI(porMaq, porMotivo, porDia, porArea);
+    }
+
+    function renderizarGraficosBI(porMaq, porMotivo, porDia, porArea) {
+      if (typeof Chart === "undefined") return;
+      const isLight = document.body.classList.contains("light-mode");
+      const textColor = isLight ? "#0f172a" : "#e2e8f0";
+      const gridColor = isLight ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.08)";
+
+      Object.values(chartsBI).forEach(c => c.destroy());
+      chartsBI = {};
+
+      // 1. Pareto Máquinas
+      const maqSorted = Object.entries(porMaq).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      chartsBI.maq = new Chart(document.getElementById("chartMaquinas"), {
+        type: "bar",
+        data: {
+          labels: maqSorted.length ? maqSorted.map(x => x[0]) : ["Sem falhas"],
+          datasets: [{
+            label: "Ocorrências Negativas",
+            data: maqSorted.length ? maqSorted.map(x => x[1]) : [0],
+            backgroundColor: "#ef4444",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      // 2. Motivos (Doughnut)
+      const motSorted = Object.entries(porMotivo).sort((a, b) => b[1] - a[1]);
+      chartsBI.motivo = new Chart(document.getElementById("chartMotivos"), {
+        type: "doughnut",
+        data: {
+          labels: motSorted.length ? motSorted.map(x => x[0].length > 34 ? x[0].substring(0, 34) + "..." : x[0]) : ["Sem falhas"],
+          datasets: [{
+            data: motSorted.length ? motSorted.map(x => x[1]) : [1],
+            backgroundColor: motSorted.length ? ["#ef4444", "#f59e0b", "#3b82f6", "#8b5cf6", "#ec4899"] : ["#10b981"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { color: textColor, font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 3. Evolução Diária (Linha)
+      const diasSorted = Object.entries(porDia).sort((a, b) => a[0].localeCompare(b[0]));
+      chartsBI.evol = new Chart(document.getElementById("chartEvolucao"), {
+        type: "line",
+        data: {
+          labels: diasSorted.length ? diasSorted.map(x => x[0].split("-").reverse().join("/")) : ["Sem dados"],
+          datasets: [{
+            label: "Falhas por Dia",
+            data: diasSorted.length ? diasSorted.map(x => x[1]) : [0],
+            borderColor: "#f59e0b",
+            backgroundColor: "rgba(245, 158, 11, 0.2)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      // 4. Por Área (Barra Horizontal)
+      const areasSorted = Object.entries(porArea).sort((a, b) => b[1] - a[1]);
+      chartsBI.area = new Chart(document.getElementById("chartAreasResp"), {
+        type: "bar",
+        data: {
+          labels: areasSorted.length ? areasSorted.map(x => x[0]) : ["Sem falhas"],
+          datasets: [{
+            label: "Ocorrências por Área",
+            data: areasSorted.length ? areasSorted.map(x => x[1]) : [0],
+            backgroundColor: "#3b82f6",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function exportarOcorrenciasPeriodoCSV() {
+      const { falhas, ini, fim } = coletarDadosBI();
+      if (falhas.length === 0) {
+        mostrarToast("Nenhuma ocorrência negativa no período para exportar.", false);
+        return;
+      }
+      const header = "DATA;TURNO;ÁREA;MÁQUINA;CAVIDADE;MOLDE;OPERADOR;MATRÍCULA;OCORRÊNCIA;RESPONSÁVEL\n";
+      const rows = falhas.map(f =>
+        `${f.data};${f.turno};${f.area};${f.maq};${f.cavidade};${f.molde};${f.operador};${f.matricula};${f.ocorrencia};${f.responsavel}`
+      ).join("\n");
+      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Ocorrencias_Negativas_ContaCerta_${ini}_a_${fim}.csv`;
+      a.click();
+      mostrarToast("Relatório de ocorrências exportado!", true);
+    }
+
+    // =========================================================================
+    // EXPORTAÇÃO E ENVIO GOOGLE SHEETS (SUPORTA 1 OU 2 SISTEMAS POR MÁQUINA)
+    // =========================================================================
     function mostrarToast(msg, ok = true) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -1880,33 +2542,40 @@
     function coletarRegistros() {
       const data = document.getElementById("dataChecklist").value;
       const turno = document.getElementById("turnoChecklist").value;
-      return maquinas.filter(m => m.visible).map(m => ({
-        area: m.area,
-        molde: m.molde,
-        maquina: m.maq,
-        operador: m.operador,
-        matricula: m.matricula,
-        ocorrencia: m.ocorrencia,
-        responsavel: m.responsavel,
-        data: data,
-        turno: turno
-      }));
+      const lista = [];
+      maquinas.filter(m => m.visible).forEach(m => {
+        getSistemasAtivosMaquina(m).forEach(s => {
+          lista.push({
+            area: m.area,
+            molde: m.molde,
+            maquina: m.maq,
+            cavidade: m.dual ? s.cavidade : "ÚNICO",
+            operador: s.operador,
+            matricula: s.matricula,
+            ocorrencia: s.ocorrencia,
+            responsavel: s.responsavel,
+            data: data,
+            turno: turno
+          });
+        });
+      });
+      return lista;
     }
 
     function exportarCSV() {
       const regs = coletarRegistros();
       const data = document.getElementById("dataChecklist").value;
       const turno = document.getElementById("turnoChecklist").value;
-      const header = "MOLDE;MÁQUINA;OPERADOR;MATRÍCULA;OCORRÊNCIAS;RESPONSÁVEL;DATA;TURNO;ÁREA\n";
+      const header = "MOLDE;MÁQUINA;OPERADOR;MATRÍCULA;OCORRÊNCIAS;RESPONSÁVEL;DATA;TURNO;ÁREA;CAVIDADE\n";
       const rows = regs.map(r =>
-        `${r.molde};${r.maquina};${r.operador};${r.matricula};${r.ocorrencia};${r.responsavel};${r.data};${r.turno};${r.area}`
+        `${r.molde};${r.maquina};${r.operador};${r.matricula};${r.ocorrencia};${r.responsavel};${r.data};${r.turno};${r.area};${r.cavidade}`
       ).join("\n");
-      const blob = new Blob(["﻿" + header + rows], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `ContaCerta_${data}_${turno.replace("°","T")}.csv`;
       a.click();
-      mostrarToast(`CSV exportado com ${regs.length} máquinas!`, true);
+      mostrarToast(`CSV exportado com ${regs.length} registros!`, true);
     }
 
     async function enviarGoogleSheets() {
@@ -1940,12 +2609,5 @@
 
     inicializar();
   </script>
-
-  <datalist id="ocorrenciasDatalist">
-    <option value="CONTAGEM E SISTEMA OK">
-    <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.">
-    <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET">
-    <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM">
-  </datalist>
 </body>
 </html>
