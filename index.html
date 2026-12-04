@@ -3,64 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checklist Diário — Conta Certa</title>
+  <title>Contagem Certa — Controle Diário de Ocorrências (20 Máquinas)</title>
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0b1120;
       --surface: #1e293b;
-      --surface-hover: #273549;
+      --surface-2: #0f172a;
       --border: #334155;
       --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
+      --muted: #94a3b8;
+      --tuti-green: #65a30d;
+      --tuti-green-bright: #84cc16;
       --ok: #10b981;
-      --ok-bg: rgba(16, 185, 129, 0.15);
       --warn: #ef4444;
-      --warn-bg: rgba(239, 68, 68, 0.15);
+      --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1100px; margin: 0 auto; }
-    
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1280px; margin: 0 auto; padding-bottom: 90px; }
+
     header {
-      background: var(--surface);
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid var(--border);
+      border-top: 4px solid var(--tuti-green-bright);
       border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
     }
-    header h1 { font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
-    
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: flex-end;
-    }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .brand .tag { background: rgba(132, 204, 22, 0.15); color: var(--tuti-green-bright); border: 1px solid rgba(132, 204, 22, 0.4); font-size: 0.75rem; padding: 2px 10px; border-radius: 99px; }
+    .brand p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
     .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .field label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
     input, select {
-      background: var(--bg);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.92rem;
+      padding: 8px 11px;
+      font-size: 0.88rem;
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--primary); }
+    input:focus, select:focus { border-color: var(--tuti-green-bright); }
 
-    .summary-bar {
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--tuti-green);
+      color: #fff;
+      border-color: var(--tuti-green-bright);
+    }
+
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .kpi-card {
       background: var(--surface);
@@ -68,102 +81,128 @@
       border-radius: 10px;
       padding: 14px 18px;
     }
-    .kpi-card span { font-size: 0.8rem; color: var(--text-muted); display: block; }
-    .kpi-card strong { font-size: 1.5rem; margin-top: 4px; display: block; }
-    .kpi-ok strong { color: var(--ok); }
-    .kpi-warn strong { color: var(--warn); }
+    .kpi-card span { font-size: 0.78rem; color: var(--muted); display: block; }
+    .kpi-card strong { font-size: 1.65rem; margin-top: 4px; display: block; }
+    .kpi-card small { font-size: 0.76rem; color: var(--muted); }
 
-    .toolbar {
+    /* Layout Fabril das 4 Áreas do Contagem Certa */
+    .areas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .area-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .area-header {
+      background: var(--surface-2);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
+    }
+    .area-header h2 { font-size: 1.05rem; font-weight: 700; color: var(--tuti-green-bright); }
+    .area-stats { font-size: 0.8rem; color: var(--muted); }
+    .machines-grid {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
       gap: 10px;
     }
-    .search-box { width: 260px; }
+    .m-tile {
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .m-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
+    .m-tile .m-code { font-weight: 800; font-size: 1.05rem; display: block; }
+    .m-tile .m-molde { font-size: 0.72rem; opacity: 0.85; display: block; margin-top: 2px; }
+    .m-tile .m-status { font-size: 0.72rem; font-weight: 700; display: block; margin-top: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.25); }
 
-    .machine-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 85px; }
-    .machine-card {
+    .st-ok { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #ecfdf5; }
+    .st-issue { background: rgba(239, 68, 68, 0.32); border-color: #ef4444; color: #fef2f2; }
+    .st-parada { background: rgba(100, 116, 139, 0.25); border-color: #64748b; color: #cbd5e1; opacity: 0.7; }
+
+    /* Checklist Table View */
+    .checklist-panel { display: none; }
+    .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 5px solid var(--ok);
       border-radius: 10px;
-      padding: 14px 16px;
-      display: grid;
-      grid-template-columns: 110px 130px 1fr 120px 1.6fr 140px;
-      gap: 10px;
-      align-items: center;
-      transition: all 0.2s ease;
+      overflow-x: auto;
     }
-    .machine-card.has-issue {
-      border-left-color: var(--warn);
-      background: linear-gradient(90deg, rgba(239,68,68,0.08) 0%, var(--surface) 40%);
-    }
-    .machine-card.skipped {
-      opacity: 0.45;
-      border-left-color: var(--border);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+    tr.row-issue { background: rgba(239, 68, 68, 0.14); }
 
-    .maq-badge {
-      font-weight: 700;
-      font-size: 1.05rem;
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      width: 100%;
+      max-width: 460px;
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 12px;
     }
-    .maq-badge input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .status-select { font-weight: 600; }
-    .status-select.ok { color: var(--ok); border-color: rgba(16,185,129,0.4); }
-    .status-select.warn { color: var(--warn); border-color: rgba(239,68,68,0.5); }
+    .modal h3 { font-size: 1.15rem; color: var(--tuti-green-bright); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
 
     .floating-footer {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
-      padding: 14px 24px;
+      padding: 12px 24px;
       display: flex;
       justify-content: center;
       z-index: 50;
     }
     .footer-inner {
       width: 100%;
-      max-width: 1100px;
+      max-width: 1280px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .btn {
-      background: var(--primary);
+      background: var(--tuti-green);
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 12px 24px;
-      font-size: 0.95rem;
-      font-weight: 600;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s;
     }
-    .btn:hover { background: var(--primary-hover); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      font-size: 0.85rem;
-    }
-    .btn-secondary:hover { background: var(--surface-hover); }
+    .btn:hover { background: #4d7c0f; }
+    .btn-sec { background: var(--surface); border: 1px solid var(--border); font-weight: 600; }
+    .btn-sec:hover { background: #273549; }
 
     #toast {
       position: fixed;
@@ -171,19 +210,10 @@
       right: 20px;
       padding: 14px 20px;
       border-radius: 8px;
-      font-weight: 600;
+      font-weight: 700;
       display: none;
-      z-index: 100;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    }
-    .toast-success { background: var(--ok); color: #052e16; }
-    .toast-error { background: var(--warn); color: #fff; }
-
-    @media (max-width: 900px) {
-      .machine-card {
-        grid-template-columns: 1fr 1fr;
-      }
-      .machine-card .full-span { grid-column: span 2; }
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     }
   </style>
 </head>
@@ -192,302 +222,583 @@
   <div id="toast"></div>
 
   <header>
-    <div>
-      <h1>📋 Checklist Diário — Conta Certa</h1>
-      <p>Controle rápido de ocorrências do sistema nas injetoras</p>
+    <div class="brand">
+      <h1>📊 Contagem Certa — Controle Diário de Ocorrências <span class="tag">20 Injetoras • Áreas 01 a 04</span></h1>
+      <p>Monitoramento diário de funcionamento do sistema por área, turno e máquina</p>
     </div>
     <div class="controls">
       <div class="field">
-        <label for="dataChecklist">Data</label>
+        <label>Data</label>
         <input type="date" id="dataChecklist">
       </div>
       <div class="field">
-        <label for="turnoChecklist">Turno</label>
-        <select id="turnoChecklist">
+        <label>Turno</label>
+        <select id="turnoChecklist" onchange="aplicarTurno()">
           <option value="1°">1° Turno</option>
           <option value="2°">2° Turno</option>
           <option value="3°">3° Turno</option>
         </select>
       </div>
-      <button class="btn btn-secondary" onclick="marcarTodasOK()">Marcar Todas OK</button>
+      <button class="btn btn-sec" onclick="resetarTodasOK()">Marcar Todas OK</button>
     </div>
   </header>
 
-  <section class="summary-bar">
+  <section class="kpi-grid">
     <div class="kpi-card">
-      <span>Máquinas Ativas no Lote</span>
+      <span>Máquinas Monitoradas</span>
       <strong id="kpiAtivas">20</strong>
-    </div>
-    <div class="kpi-card kpi-ok">
-      <span>Contagem e Sistema OK</span>
-      <strong id="kpiOK">20</strong>
-    </div>
-    <div class="kpi-card kpi-warn">
-      <span>Ocorrências Apontadas</span>
-      <strong id="kpiOcorrencias">0</strong>
+      <small>Projeto Contagem Certa</small>
     </div>
     <div class="kpi-card">
-      <span>% Conformidade</span>
-      <strong id="kpiTaxa">100%</strong>
+      <span>Sistema Funcionando (OK)</span>
+      <strong id="kpiOK" style="color: var(--ok);">20</strong>
+      <small>Contagem e sistema operantes</small>
+    </div>
+    <div class="kpi-card">
+      <span>Ocorrências no Turno</span>
+      <strong id="kpiFalhas" style="color: var(--warn);">0</strong>
+      <small>QR Code / Wi-Fi / Tablet</small>
+    </div>
+    <div class="kpi-card">
+      <span>% Disponibilidade do Sistema</span>
+      <strong id="kpiDisp" style="color: var(--tuti-green-bright);">100%</strong>
+      <small>Meta diária de estabilidade</small>
     </div>
   </section>
 
-  <div class="toolbar">
-    <input type="text" id="filtroMaquina" class="search-box" placeholder="🔍 Filtrar máquina ou operador..." oninput="filtrarCards()">
-    <span style="font-size: 0.85rem; color: var(--text-muted);">Desmarque a caixa à esquerda caso a máquina esteja parada/fora de linha.</span>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabMapaBtn" onclick="trocarAba('mapa')">🗺️ Layout por Área (20 Máquinas)</button>
+    <button class="tab-btn" id="tabListaBtn" onclick="trocarAba('lista')">📋 Lista Rápida (Edição em Lote)</button>
   </div>
 
-  <main class="machine-list" id="listaMaquinas"></main>
+  <!-- ABA 1: LAYOUT POR ÁREA -->
+  <div id="viewMapa">
+    <div class="areas-grid" id="areasContainer"></div>
+  </div>
+
+  <!-- ABA 2: LISTA EM LOTE -->
+  <div id="viewLista" class="checklist-panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ativa</th>
+            <th>Área</th>
+            <th>Máquina</th>
+            <th>Molde</th>
+            <th>Operador</th>
+            <th>Matrícula</th>
+            <th>Ocorrência / Status Sistema</th>
+            <th>Responsável</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL DE APONTAMENTO RÁPIDO -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitulo">Injetora 550/03 — Área 02</h3>
+      <div class="field">
+        <label>Ocorrência do Sistema no Turno</label>
+        <select id="modalOcorrencia">
+          <option value="CONTAGEM E SISTEMA OK">CONTAGEM E SISTEMA OK</option>
+          <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.">ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.</option>
+          <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET">TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET</option>
+          <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM">TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div class="field">
+          <label>Molde</label>
+          <input type="text" id="modalMolde" list="moldesDatalist">
+        </div>
+        <div class="field">
+          <label>Responsável</label>
+          <select id="modalResp">
+            <option value="PRODUÇÃO">PRODUÇÃO</option>
+            <option value="TI">TI</option>
+            <option value="MANUTENÇÃO">MANUTENÇÃO</option>
+            <option value="ENGENHARIA">ENGENHARIA</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px;">
+        <div class="field">
+          <label>Operador</label>
+          <input type="text" id="modalOperador">
+        </div>
+        <div class="field">
+          <label>Matrícula</label>
+          <input type="text" id="modalMatricula">
+        </div>
+      </div>
+      <div class="field" style="flex-direction:row; align-items:center; gap:8px; margin-top:4px;">
+        <input type="checkbox" id="modalAtiva">
+        <label style="text-transform:none; font-size:0.85rem; color:var(--text);">Máquina rodando no turno (enviar no registro)</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-sec" onclick="fecharModal()">Cancelar</button>
+        <button class="btn" onclick="salvarModal()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="moldesDatalist">
+    <option value="110109"><option value="110123"><option value="110179"><option value="110182">
+    <option value="110183"><option value="110196"><option value="110218"><option value="110220">
+    <option value="110221"><option value="110223"><option value="110245"><option value="110247">
+    <option value="110255"><option value="110257"><option value="110259"><option value="110260">
+    <option value="110264"><option value="110271"><option value="110283"><option value="110287">
+    <option value="110300">
+  </datalist>
 
   <div class="floating-footer">
     <div class="footer-inner">
-      <span id="statusEnvio" style="font-size: 0.9rem; color: var(--text-muted);">Pronto para enviar registros do turno.</span>
-      <button class="btn" id="btnSalvar" onclick="enviarChecklist()">Salvar Turno no Google Sheets</button>
+      <span style="font-size:0.88rem; color:var(--muted);">Clique em uma máquina no mapa para apontar ocorrência ou alterar operador/molde.</span>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-sec" onclick="exportarCSV()">Baixar CSV</button>
+        <button class="btn" id="btnEnviar" onclick="enviarGoogleSheets()">Salvar Turno no Google Sheets</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURAÇÃO: Cole aqui a URL do seu Web App do Google Apps Script
-    // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDx_FyS9STZFyRZdiJpYs-gweeCl84AMMiwZLmrSyWKqogVP-AyYvvRh_dPNmpQrgp/exec";
+    const AREAS_CONTAGEM = [
+  {
+    "area": "Área 01",
+    "maquinas": [
+      {
+        "maq": "470/07",
+        "molde": "110182",
+        "op1": "EMELLY REBECA DOS SANTOS SOUTO",
+        "mat1": "29958",
+        "op2": "FRANCIMAR SANTOS DE AMORIM",
+        "mat2": "6077"
+      },
+      {
+        "maq": "470/09",
+        "molde": "110218",
+        "op1": "EROM VIEIRA DE MOURA",
+        "mat1": "6340",
+        "op2": "SAMUEL ALBUQUERQUE FONTENELE",
+        "mat2": "6892"
+      },
+      {
+        "maq": "450/01",
+        "molde": "110283",
+        "op1": "PAULO SÉRGIO FERREIRA",
+        "mat1": "31057",
+        "op2": "DANIEL LEONARDO BATALHA CASTRO",
+        "mat2": "31045"
+      },
+      {
+        "maq": "380/01",
+        "molde": "110183",
+        "op1": "",
+        "mat1": "",
+        "op2": "VIVIANE SOARES DE CAMPOS",
+        "mat2": "4012"
+      },
+      {
+        "maq": "1200/01",
+        "molde": "110260",
+        "op1": "ERICK GOMES RIBEIRO",
+        "mat1": "6937",
+        "op2": "ANTONY LAZARO CARDOSO CAVALCANTE",
+        "mat2": "7397"
+      }
+    ]
+  },
+  {
+    "area": "Área 02",
+    "maquinas": [
+      {
+        "maq": "450/02",
+        "molde": "110247",
+        "op1": "RAFAELA DA SILVA ANDES",
+        "mat1": "6135",
+        "op2": "ANTONIO CEZAR VIANA CARVALHO",
+        "mat2": "6517"
+      },
+      {
+        "maq": "480/01",
+        "molde": "110300",
+        "op1": "SADRAQUI LOPES",
+        "mat1": "30128",
+        "op2": "MAILSON DE SOUZA TEIXEIRA",
+        "mat2": "30895"
+      },
+      {
+        "maq": "800/02",
+        "molde": "110179",
+        "op1": "",
+        "mat1": "",
+        "op2": "WILLIAN BARROS DE VASCONCELOS",
+        "mat2": "31563"
+      },
+      {
+        "maq": "1000/02",
+        "molde": "110259",
+        "op1": "MILTON RODRIGUES DA SILVA JUNIOR",
+        "mat1": "6495",
+        "op2": "",
+        "mat2": ""
+      },
+      {
+        "maq": "550/02",
+        "molde": "110271",
+        "op1": "",
+        "mat1": "",
+        "op2": "NEIRY JANE SOUZA DA SILVA",
+        "mat2": "7378"
+      },
+      {
+        "maq": "550/03",
+        "molde": "110220",
+        "op1": "DARLYTO SILVA",
+        "mat1": "30100",
+        "op2": "CELSO BARBOSA DE CARVALHO",
+        "mat2": "31277"
+      },
+      {
+        "maq": "800/01",
+        "molde": "110257",
+        "op1": "KELYTA LOPES",
+        "mat1": "6716",
+        "op2": "KELLE DAIANY SIAS DA SILVA",
+        "mat2": "6514"
+      }
+    ]
+  },
+  {
+    "area": "Área 03",
+    "maquinas": [
+      {
+        "maq": "360/01",
+        "molde": "110245",
+        "op1": "CRISTIANE DA SILVA LIMA",
+        "mat1": "6433",
+        "op2": "VICTOR GABRIEL SANTOS DE CASTRO",
+        "mat2": "31060"
+      },
+      {
+        "maq": "1050/03",
+        "molde": "110255",
+        "op1": "",
+        "mat1": "",
+        "op2": "RUAN BERCKUMP CARVALHO",
+        "mat2": "28806"
+      },
+      {
+        "maq": "1000/01",
+        "molde": "110123",
+        "op1": "VINICIUS DO NASCIMENTO MARQUES",
+        "mat1": "6481",
+        "op2": "CINTIA PINTO LIMA",
+        "mat2": "7041"
+      },
+      {
+        "maq": "1050/05",
+        "molde": "110264",
+        "op1": "NILSSILENE SOARES DE SOUZA",
+        "mat1": "4018",
+        "op2": "SAMARA CHRYSTINA ALVES DUARTE",
+        "mat2": "7428"
+      },
+      {
+        "maq": "1300/01",
+        "molde": "110223",
+        "op1": "DARLENE OLIVEIRA SOARES",
+        "mat1": "4553",
+        "op2": "MARCIA ANDREZA MACIEL MOREIRA",
+        "mat2": "6080"
+      }
+    ]
+  },
+  {
+    "area": "Área 04",
+    "maquinas": [
+      {
+        "maq": "380/02",
+        "molde": "110109",
+        "op1": "ADRIA ESTEFHANY PEREIRA DE SOUZA",
+        "mat1": "7256",
+        "op2": "CRISLEY TAIANE GOMES DA SILVA",
+        "mat2": "6682"
+      },
+      {
+        "maq": "750/01",
+        "molde": "110221",
+        "op1": "",
+        "mat1": "",
+        "op2": "ANGELO HENRIQUE DOS SANTOS PEDROSA",
+        "mat2": "6484"
+      },
+      {
+        "maq": "1650/01",
+        "molde": "110287",
+        "op1": "GERMANIO AMANCIO",
+        "mat1": "3967",
+        "op2": "BRENO PEDROSA FERREIRA",
+        "mat2": "28868"
+      }
+    ]
+  }
+];
 
-    // Cadastros extraídos da sua planilha CHEK LIT - CONTA CERTA
-    const MAQUINAS_PADRAO = [
-      { maquina: "360/01", molde: "110245", op1: "CRISTIANE DA SILVA LIMA", mat1: "6433", op2: "VICTOR GABRIEL SANTOS DE CASTRO", mat2: "31060" },
-      { maquina: "380/01", molde: "110183", op1: "", mat1: "", op2: "VIVIANE SOARES DE CAMPOS", mat2: "4012" },
-      { maquina: "380/02", molde: "110109", op1: "ADRIA ESTEFHANY PEREIRA DE SOUZA", mat1: "7256", op2: "CRISLEY TAIANE GOMES DA SILVA", mat2: "6682" },
-      { maquina: "450/01", molde: "110283", op1: "PAULO SÉRGIO FERREIRA", mat1: "31057", op2: "DANIEL LEONARDO BATALHA CASTRO", mat2: "31045" },
-      { maquina: "450/02", molde: "110247", op1: "RAFAELA DA SILVA ANDES", mat1: "6135", op2: "ANTONIO CEZAR VIANA CARVALHO", mat2: "6517" },
-      { maquina: "470/07", molde: "110182", op1: "EMELLY REBECA DOS SANTOS SOUTO", mat1: "29958", op2: "FRANCIMAR SANTOS DE AMORIM", mat2: "6077" },
-      { maquina: "470/09", molde: "110218", op1: "EROM VIEIRA DE MOURA", mat1: "6340", op2: "SAMUEL ALBUQUERQUE FONTENELE", mat2: "6892" },
-      { maquina: "480/01", molde: "110300", op1: "SADRAQUI LOPES", mat1: "30128", op2: "MAILSON DE SOUZA TEIXEIRA", mat2: "30895" },
-      { maquina: "550/02", molde: "110271", op1: "", mat1: "", op2: "NEIRY JANE SOUZA DA SILVA", mat2: "7378" },
-      { maquina: "550/03", molde: "110220", op1: "DARLYTO SILVA", mat1: "30100", op2: "CELSO BARBOSA DE CARVALHO", mat2: "31277" },
-      { maquina: "750/01", molde: "110221", op1: "", mat1: "", op2: "ANGELO HENRIQUE DOS SANTOS PEDROSA", mat2: "6484" },
-      { maquina: "800/01", molde: "110257", op1: "KELYTA LOPES", mat1: "6716", op2: "KELLE DAIANY SIAS DA SILVA", mat2: "6514" },
-      { maquina: "800/02", molde: "110179", op1: "", mat1: "", op2: "WILLIAN BARROS DE VASCONCELOS", mat2: "31563" },
-      { maquina: "1000/01", molde: "110123", op1: "VINICIUS DO NASCIMENTO MARQUES", mat1: "6481", op2: "CINTIA PINTO LIMA", mat2: "7041" },
-      { maquina: "1000/02", molde: "110259", op1: "MILTON RODRIGUES DA SILVA JUNIOR", mat1: "6495", op2: "", mat2: "" },
-      { maquina: "1050/03", molde: "110255", op1: "", mat1: "", op2: "RUAN BERCKUMP CARVALHO", mat2: "28806" },
-      { maquina: "1050/05", molde: "110264", op1: "NILSSILENE SOARES DE SOUZA", mat1: "4018", op2: "SAMARA CHRYSTINA ALVES DUARTE", mat2: "7428" },
-      { maquina: "1200/01", molde: "110260", op1: "ERICK GOMES RIBEIRO", mat1: "6937", op2: "ANTONY LAZARO CARDOSO CAVALCANTE", mat2: "7397" },
-      { maquina: "1300/01", molde: "110223", op1: "DARLENE OLIVEIRA SOARES", mat1: "4553", op2: "MARCIA ANDREZA MACIEL MOREIRA", mat2: "6080" },
-      { maquina: "1650/01", molde: "110287", op1: "GERMANIO AMANCIO", mat1: "3967", op2: "BRENO PEDROSA FERREIRA", mat2: "28868" }
-    ];
+    let maquinas = [];
+    let editIndex = null;
 
-    const MOLDES = [
-      "110109","110123","110179","110182","110183","110196","110218",
-      "110220","110221","110223","110245","110247","110255","110257",
-      "110259","110260","110264","110271","110283","110287","110300"
-    ];
+    function inicializar() {
+      maquinas = [];
+      AREAS_CONTAGEM.forEach(a => {
+        a.maquinas.forEach(m => {
+          maquinas.push({
+            area: a.area,
+            maq: m.maq,
+            molde: m.molde,
+            op1: m.op1,
+            mat1: m.mat1,
+            op2: m.op2,
+            mat2: m.mat2,
+            operador: m.op1,
+            matricula: m.mat1,
+            ocorrencia: "CONTAGEM E SISTEMA OK",
+            responsavel: "PRODUÇÃO",
+            ativa: true
+          });
+        });
+      });
+      document.getElementById("dataChecklist").valueAsDate = new Date();
+      renderizarTudo();
+    }
 
-    const OCORRENCIAS = [
-      "CONTAGEM E SISTEMA OK",
-      "ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA",
-      "TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET",
-      "TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM"
-    ];
+    function aplicarTurno() {
+      const turno = document.getElementById("turnoChecklist").value;
+      maquinas.forEach(m => {
+        if (turno === "1°") {
+          m.operador = m.op1;
+          m.matricula = m.mat1;
+        } else if (turno === "2°") {
+          m.operador = m.op2;
+          m.matricula = m.mat2;
+        } else {
+          m.operador = "";
+          m.matricula = "";
+        }
+      });
+      renderizarTudo();
+    }
 
-    const RESPONSAVEIS = ["PRODUÇÃO", "TI", "MANUTENÇÃO", "ENGENHARIA", "QUALIDADE"];
+    function resetarTodasOK() {
+      maquinas.forEach(m => { m.ocorrencia = "CONTAGEM E SISTEMA OK"; });
+      renderizarTudo();
+      mostrarToast("Todas as 20 máquinas marcadas como OK!", true);
+    }
 
-    // Inicializa data de hoje
-    document.getElementById("dataChecklist").valueAsDate = new Date();
-    document.getElementById("turnoChecklist").addEventListener("change", preencherPorTurno);
-
-    function renderizarLista() {
-      const container = document.getElementById("listaMaquinas");
+    function renderizarMapa() {
+      const container = document.getElementById("areasContainer");
       container.innerHTML = "";
 
-      MAQUINAS_PADRAO.forEach((item, idx) => {
-        const card = document.createElement("div");
-        card.className = "machine-card";
-        card.id = `card-${idx}`;
-        card.dataset.maquina = item.maquina.toLowerCase();
+      AREAS_CONTAGEM.forEach(areaObj => {
+        const lista = maquinas.filter(x => x.area === areaObj.area);
+        const ativas = lista.filter(x => x.ativa);
+        const okCount = ativas.filter(x => x.ocorrencia === "CONTAGEM E SISTEMA OK").length;
 
-        const optionsMolde = MOLDES.map(m => 
-          `<option value="${m}" ${m === item.molde ? "selected" : ""}>${m}</option>`
-        ).join("");
-
-        const optionsOcorrencia = OCORRENCIAS.map(oc => 
-          `<option value="${oc}">${oc}</option>`
-        ).join("");
-
-        const optionsResp = RESPONSAVEIS.map(r => 
-          `<option value="${r}">${r}</option>`
-        ).join("");
-
-        card.innerHTML = `
-          <div class="maq-badge">
-            <input type="checkbox" id="ativa-${idx}" checked onchange="atualizarCard(${idx})">
-            <label for="ativa-${idx}">${item.maquina}</label>
+        const box = document.createElement("div");
+        box.className = "area-box";
+        box.innerHTML = `
+          <div class="area-header">
+            <h2>${areaObj.area}</h2>
+            <span class="area-stats">OK: <b style="color:var(--ok)">${okCount}</b> / ${ativas.length} ativas</span>
           </div>
-          <select id="molde-${idx}" title="Molde">${optionsMolde}</select>
-          <input type="text" id="operador-${idx}" placeholder="Nome do Operador" value="${item.op1}" oninput="atualizarBusca(${idx})">
-          <input type="text" id="matricula-${idx}" placeholder="Matrícula" value="${item.mat1}">
-          <select id="ocorrencia-${idx}" class="status-select ok full-span" onchange="atualizarCard(${idx})">${optionsOcorrencia}</select>
-          <select id="resp-${idx}" title="Responsável">${optionsResp}</select>
+          <div class="machines-grid"></div>
         `;
-        container.appendChild(card);
-      });
-      atualizarKPIs();
-    }
+        container.appendChild(box);
 
-    function preencherPorTurno() {
-      const turno = document.getElementById("turnoChecklist").value;
-      MAQUINAS_PADRAO.forEach((item, idx) => {
-        const opInput = document.getElementById(`operador-${idx}`);
-        const matInput = document.getElementById(`matricula-${idx}`);
-        if (turno === "1°") {
-          opInput.value = item.op1;
-          matInput.value = item.mat1;
-        } else if (turno === "2°") {
-          opInput.value = item.op2;
-          matInput.value = item.mat2;
-        } else {
-          opInput.value = "";
-          matInput.value = "";
-        }
-        atualizarBusca(idx);
+        const grid = box.querySelector(".machines-grid");
+        lista.forEach(m => {
+          const idx = maquinas.indexOf(m);
+          const tile = document.createElement("div");
+          const isOK = m.ocorrencia === "CONTAGEM E SISTEMA OK";
+          tile.className = `m-tile ${!m.ativa ? "st-parada" : (isOK ? "st-ok" : "st-issue")}`;
+          tile.onclick = () => abrirModal(idx);
+
+          tile.innerHTML = `
+            <span class="m-code">${m.maq}</span>
+            <span class="m-molde">Molde: ${m.molde || "-"}</span>
+            <span class="m-status">${!m.ativa ? "PARADA" : (isOK ? "✅ OK" : "⚠️ FALHA")}</span>
+          `;
+          grid.appendChild(tile);
+        });
       });
     }
 
-    function atualizarBusca(idx) {
-      const card = document.getElementById(`card-${idx}`);
-      const op = document.getElementById(`operador-${idx}`).value.toLowerCase();
-      card.dataset.operador = op;
-    }
+    function renderizarTabela() {
+      const tbody = document.getElementById("tabelaBody");
+      tbody.innerHTML = "";
+      maquinas.forEach((m, idx) => {
+        const isOK = m.ocorrencia === "CONTAGEM E SISTEMA OK";
+        const tr = document.createElement("tr");
+        if (m.ativa && !isOK) tr.className = "row-issue";
 
-    function atualizarCard(idx) {
-      const ativa = document.getElementById(`ativa-${idx}`).checked;
-      const card = document.getElementById(`card-${idx}`);
-      const sel = document.getElementById(`ocorrencia-${idx}`);
-      const isOK = sel.value === "CONTAGEM E SISTEMA OK";
-
-      card.classList.toggle("skipped", !ativa);
-      card.classList.toggle("has-issue", ativa && !isOK);
-      sel.classList.toggle("ok", isOK);
-      sel.classList.toggle("warn", !isOK);
-
-      atualizarKPIs();
-    }
-
-    function marcarTodasOK() {
-      MAQUINAS_PADRAO.forEach((_, idx) => {
-        document.getElementById(`ocorrencia-${idx}`).value = "CONTAGEM E SISTEMA OK";
-        atualizarCard(idx);
+        tr.innerHTML = `
+          <td><input type="checkbox" ${m.ativa ? "checked" : ""} onchange="maquinas[${idx}].ativa = this.checked; renderizarTudo();"></td>
+          <td>${m.area}</td>
+          <td><strong>${m.maq}</strong></td>
+          <td><input type="text" value="${m.molde}" list="moldesDatalist" style="width:90px" onchange="maquinas[${idx}].molde = this.value"></td>
+          <td><input type="text" value="${m.operador}" style="width:200px" onchange="maquinas[${idx}].operador = this.value"></td>
+          <td><input type="text" value="${m.matricula}" style="width:80px" onchange="maquinas[${idx}].matricula = this.value"></td>
+          <td>
+            <select style="max-width:280px" onchange="maquinas[${idx}].ocorrencia = this.value; renderizarTudo();">
+              <option value="CONTAGEM E SISTEMA OK" ${isOK ? "selected" : ""}>CONTAGEM E SISTEMA OK</option>
+              <option value="ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA." ${m.ocorrencia.includes("QR CODE") ? "selected" : ""}>ETIQUETA DE QR CODE NÃO ESTAVA REALIZANDO A LEITURA.</option>
+              <option value="TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET" ${m.ocorrencia.includes("INTERNET") ? "selected" : ""}>TABLET DE OUTRA CAVIDADE SEM CONEXÃO COM A INTERNET</option>
+              <option value="TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM" ${m.ocorrencia.includes("DESLIGOU") ? "selected" : ""}>TABLET DESLIGOU SOZINHO, INTERROMPENDO A CONTAGEM</option>
+            </select>
+          </td>
+          <td>
+            <select onchange="maquinas[${idx}].responsavel = this.value">
+              <option value="PRODUÇÃO" ${m.responsavel === "PRODUÇÃO" ? "selected" : ""}>PRODUÇÃO</option>
+              <option value="TI" ${m.responsavel === "TI" ? "selected" : ""}>TI</option>
+              <option value="MANUTENÇÃO" ${m.responsavel === "MANUTENÇÃO" ? "selected" : ""}>MANUTENÇÃO</option>
+              <option value="ENGENHARIA" ${m.responsavel === "ENGENHARIA" ? "selected" : ""}>ENGENHARIA</option>
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
       });
     }
 
     function atualizarKPIs() {
-      let ativas = 0, ok = 0, ocorrencias = 0;
-      MAQUINAS_PADRAO.forEach((_, idx) => {
-        if (document.getElementById(`ativa-${idx}`).checked) {
-          ativas++;
-          const val = document.getElementById(`ocorrencia-${idx}`).value;
-          if (val === "CONTAGEM E SISTEMA OK") ok++;
-          else ocorrencias++;
-        }
-      });
-      document.getElementById("kpiAtivas").textContent = ativas;
-      document.getElementById("kpiOK").textContent = ok;
-      document.getElementById("kpiOcorrencias").textContent = ocorrencias;
-      const taxa = ativas > 0 ? ((ok / ativas) * 100).toFixed(1).replace(".", ",") + "%" : "0%";
-      document.getElementById("kpiTaxa").textContent = taxa;
+      const ativas = maquinas.filter(m => m.ativa);
+      const ok = ativas.filter(m => m.ocorrencia === "CONTAGEM E SISTEMA OK");
+      const falhas = ativas.filter(m => m.ocorrencia !== "CONTAGEM E SISTEMA OK");
+
+      document.getElementById("kpiAtivas").textContent = ativas.length;
+      document.getElementById("kpiOK").textContent = ok.length;
+      document.getElementById("kpiFalhas").textContent = falhas.length;
+      const disp = ativas.length > 0 ? ((ok.length / ativas.length) * 100).toFixed(1).replace(".", ",") + "%" : "0%";
+      document.getElementById("kpiDisp").textContent = disp;
     }
 
-    function filtrarCards() {
-      const termo = document.getElementById("filtroMaquina").value.toLowerCase().trim();
-      MAQUINAS_PADRAO.forEach((_, idx) => {
-        const card = document.getElementById(`card-${idx}`);
-        const match = card.dataset.maquina.includes(termo) || (card.dataset.operador || "").includes(termo);
-        card.style.display = match ? "grid" : "none";
-      });
+    function renderizarTudo() {
+      renderizarMapa();
+      renderizarTabela();
+      atualizarKPIs();
     }
 
-    function mostrarToast(msg, sucesso = true) {
+    function trocarAba(aba) {
+      document.getElementById("viewMapa").style.display = aba === "mapa" ? "block" : "none";
+      document.getElementById("viewLista").style.display = aba === "lista" ? "block" : "none";
+      document.getElementById("tabMapaBtn").classList.toggle("active", aba === "mapa");
+      document.getElementById("tabListaBtn").classList.toggle("active", aba === "lista");
+    }
+
+    function abrirModal(idx) {
+      editIndex = idx;
+      const m = maquinas[idx];
+      document.getElementById("modalTitulo").textContent = `Injetora ${m.maq} — ${m.area}`;
+      document.getElementById("modalOcorrencia").value = m.ocorrencia;
+      document.getElementById("modalMolde").value = m.molde;
+      document.getElementById("modalResp").value = m.responsavel;
+      document.getElementById("modalOperador").value = m.operador;
+      document.getElementById("modalMatricula").value = m.matricula;
+      document.getElementById("modalAtiva").checked = m.ativa;
+      document.getElementById("modalBackdrop").style.display = "flex";
+    }
+
+    function fecharModal() {
+      document.getElementById("modalBackdrop").style.display = "none";
+    }
+
+    function salvarModal() {
+      if (editIndex === null) return;
+      const m = maquinas[editIndex];
+      m.ocorrencia = document.getElementById("modalOcorrencia").value;
+      m.molde = document.getElementById("modalMolde").value.trim();
+      m.responsavel = document.getElementById("modalResp").value;
+      m.operador = document.getElementById("modalOperador").value.trim().toUpperCase();
+      m.matricula = document.getElementById("modalMatricula").value.trim();
+      m.ativa = document.getElementById("modalAtiva").checked;
+      fecharModal();
+      renderizarTudo();
+    }
+
+    function mostrarToast(msg, ok = true) {
       const t = document.getElementById("toast");
       t.textContent = msg;
-      t.className = sucesso ? "toast-success" : "toast-error";
+      t.style.background = ok ? "#10b981" : "#ef4444";
+      t.style.color = ok ? "#052e16" : "#fff";
       t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 4500);
+      setTimeout(() => t.style.display = "none", 4000);
     }
 
-    async function enviarChecklist() {
+    function coletarRegistros() {
       const data = document.getElementById("dataChecklist").value;
       const turno = document.getElementById("turnoChecklist").value;
+      return maquinas.filter(m => m.ativa).map(m => ({
+        area: m.area,
+        molde: m.molde,
+        maquina: m.maq,
+        operador: m.operador,
+        matricula: m.matricula,
+        ocorrencia: m.ocorrencia,
+        responsavel: m.responsavel,
+        data: data,
+        turno: turno
+      }));
+    }
 
-      if (!data) {
-        mostrarToast("Selecione a data do checklist!", false);
+    function exportarCSV() {
+      const regs = coletarRegistros();
+      const data = document.getElementById("dataChecklist").value;
+      const turno = document.getElementById("turnoChecklist").value;
+      const header = "MOLDE;MÁQUINA;OPERADOR;MATRÍCULA;OCORRÊNCIAS;RESPONSÁVEL;DATA;TURNO;ÁREA\n";
+      const rows = regs.map(r =>
+        `${r.molde};${r.maquina};${r.operador};${r.matricula};${r.ocorrencia};${r.responsavel};${r.data};${r.turno};${r.area}`
+      ).join("\n");
+      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ContagemCerta_${data}_${turno.replace("°","T")}.csv`;
+      a.click();
+      mostrarToast(`CSV exportado com ${regs.length} máquinas!`, true);
+    }
+
+    async function enviarGoogleSheets() {
+      const regs = coletarRegistros();
+      if (regs.length === 0) {
+        mostrarToast("Nenhuma máquina ativa para enviar.", false);
         return;
       }
-
-      const registros = [];
-      MAQUINAS_PADRAO.forEach((item, idx) => {
-        if (document.getElementById(`ativa-${idx}`).checked) {
-          registros.push({
-            molde: document.getElementById(`molde-${idx}`).value,
-            maquina: item.maquina,
-            operador: document.getElementById(`operador-${idx}`).value.trim().toUpperCase(),
-            matricula: document.getElementById(`matricula-${idx}`).value.trim(),
-            ocorrencia: document.getElementById(`ocorrencia-${idx}`).value,
-            responsavel: document.getElementById(`resp-${idx}`).value,
-            data: data,
-            turno: turno
-          });
-        }
-      });
-
-      if (registros.length === 0) {
-        mostrarToast("Nenhuma máquina ativa selecionada.", false);
-        return;
-      }
-
       if (SCRIPT_URL.includes("COLE_AQUI")) {
-        // Fallback: baixa CSV pronto caso ainda não tenha colado a URL do Apps Script
-        exportarCSVLocal(registros, data, turno);
-        mostrarToast("URL do Apps Script não configurada. CSV gerado para importação!", true);
+        exportarCSV();
+        mostrarToast("Configure a SCRIPT_URL para envio direto. CSV gerado!", true);
         return;
       }
-
-      const btn = document.getElementById("btnSalvar");
-      const status = document.getElementById("statusEnvio");
+      const btn = document.getElementById("btnEnviar");
       btn.disabled = true;
-      status.textContent = `Enviando ${registros.length} registros...`;
-
       try {
         await fetch(SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ registros })
+          body: JSON.stringify({ registros: regs })
         });
-        mostrarToast(`✅ ${registros.length} registros enviados com sucesso!`, true);
-        status.textContent = `Último envio: ${registros.length} registros (${turno} Turno - ${data}).`;
-      } catch (err) {
-        mostrarToast("Erro ao enviar. Verifique a conexão ou URL do script.", false);
-        status.textContent = "Falha no envio.";
+        mostrarToast(`✅ ${regs.length} registros enviados para o Google Sheets!`, true);
+      } catch (e) {
+        mostrarToast("Erro ao enviar para o Google Sheets.", false);
       } finally {
         btn.disabled = false;
       }
     }
 
-    function exportarCSVLocal(registros, data, turno) {
-      const header = "MOLDE;MÁQUINA;OPERADOR;MATRÍCULA;OCORRÊNCIAS;RESPONSÁVEL;DATA;TURNO
-";
-      const linhas = registros.map(r => 
-        `${r.molde};${r.maquina};${r.operador};${r.matricula};${r.ocorrencia};${r.responsavel};${r.data};${r.turno}`
-      ).join("
-");
-      const blob = new Blob(["﻿" + header + linhas], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Checklist_ContaCerta_${data}_${turno.replace("°","T")}.csv`;
-      a.click();
-    }
-
-    renderizarLista();
+    inicializar();
   </script>
 </body>
 </html>
