@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Conta Certa — Controle Diário de Ocorrências & Dashboard BI</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -211,6 +212,46 @@
 
     .st-ok { background: var(--ok-card-bg); border-color: var(--ok); color: var(--ok-card-text); }
     .st-issue { background: var(--warn-card-bg); border-color: var(--warn); color: var(--warn-card-text); }
+    .st-partial {
+      background: linear-gradient(135deg, var(--ok-card-bg) 42%, var(--warn-card-bg) 58%);
+      border-color: var(--amber);
+      color: var(--text);
+    }
+    .dual-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+      text-align: left;
+    }
+    .pill-ok {
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: var(--ok-card-text);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pill-fail {
+      background: rgba(239, 68, 68, 0.28);
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      color: var(--warn-card-text);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.light-mode .pill-ok { background: #bbf7d0; color: #064e3b; }
+    body.light-mode .pill-fail { background: #fecaca; color: #7f1d1d; }
 
     /* Painel de Resumo das Ocorrências Negativas no Layout */
     .issues-panel {
@@ -474,6 +515,7 @@
 
   <div id="toast"></div>
 
+  <div id="captureArea" style="padding: 8px; border-radius: 14px; background: var(--bg);">
   <header>
     <div class="brand-wrap">
       <div class="brand-logo-box" id="logoContainer">
@@ -500,6 +542,7 @@
       <button class="btn btn-sec" onclick="carregarTurnoSalvo()" title="Carrega o registro salvo para a data e turno selecionados">📂 Carregar Turno</button>
       <button class="btn btn-sec" onclick="resetarVisiveisOK()">Marcar Visíveis OK</button>
       <button class="btn btn-sec" id="btnTema" onclick="alternarTema()" title="Alternar entre modo claro e escuro">☀️ Modo Claro</button>
+      <button class="btn" id="btnPrint" onclick="printarLayoutAltaQualidade()" title="Gerar imagem PNG em alta resolução para WhatsApp">📸 Printar Layout (PNG)</button>
     </div>
   </header>
 
@@ -544,6 +587,7 @@
       <div class="issues-list" id="listaOcorrenciasPainel"></div>
     </div>
   </div>
+  </div><!-- /#captureArea -->
 
   <!-- ABA 2: DASHBOARDS DE OCORRÊNCIAS NEGATIVAS (DIA / SEMANA / MÊS / INTERVALO) -->
   <div id="viewDash" class="panel-hidden">
@@ -668,7 +712,8 @@
           <tr>
             <th>Área</th>
             <th>Máquina</th>
-            <th>Cavidade / Sistema</th>
+            <th>2ª Cavidade</th>
+            <th>Nome Cavidade / Sistema</th>
             <th>Molde</th>
             <th>Matrícula</th>
             <th>Operador</th>
@@ -853,7 +898,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "COLE_AQUI_A_URL_DO_SEU_GOOGLE_APPS_SCRIPT";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDx_FyS9STZFyRZdiJpYs-gweeCl84AMMiwZLmrSyWKqogVP-AyYvvRh_dPNmpQrgp/exec";
     const STORAGE_KEY = "conta_certa_historico_v2";
     const CONFIG_VIS_KEY = "conta_certa_visibilidade_v2";
     const THEME_KEY = "conta_certa_tema_v2";
@@ -1914,23 +1959,31 @@
             const tile = document.createElement("div");
             const ativos = getSistemasAtivosMaquina(m);
             const falhasSys = ativos.filter(s => s.ocorrencia !== "CONTAGEM E SISTEMA OK");
-            const isOK = falhasSys.length === 0;
+            const isAllOK = falhasSys.length === 0;
+            const isPartial = m.dual && falhasSys.length === 1;
 
-            tile.className = `m-tile ${isOK ? "st-ok" : "st-issue"}`;
+            tile.className = `m-tile ${isAllOK ? "st-ok" : (isPartial ? "st-partial" : "st-issue")}`;
             tile.onclick = () => abrirModal(idx);
 
-            let labelStatus = "✅ OK";
-            if (!isOK) {
-              if (m.dual && falhasSys.length === 2) {
-                labelStatus = "⚠️ 2 SISTEMAS COM FALHA";
-              } else {
-                const f = falhasSys[0];
-                const prefix = m.dual ? `[${f.cavidade.split(" ")[0]}] ` : "";
-                const txt = prefix + f.ocorrencia;
-                labelStatus = `⚠️ ${txt.length > 26 ? txt.substring(0, 26) + "..." : txt}`;
-              }
-            } else if (m.dual) {
-              labelStatus = "✅ 2 CAV. OK";
+            let statusHtml = "";
+            if (!m.dual) {
+              const s = ativos[0];
+              const txt = isAllOK ? "✅ OK" : `⚠️ ${s.ocorrencia.length > 26 ? s.ocorrencia.substring(0, 26) + "..." : s.ocorrencia}`;
+              statusHtml = `<span class="m-status" title="${s.ocorrencia}">${txt}</span>`;
+            } else {
+              // Exibe explicitamente o status de CADA uma das 2 cavidades no card
+              const pills = ativos.map((s, cIdx) => {
+                const sOk = s.ocorrencia === "CONTAGEM E SISTEMA OK";
+                const cavLabel = s.cavidade ? s.cavidade.replace("Cavidade ", "Cav. ").replace("Sistema ", "Sist. ") : `Cav. ${cIdx + 1}`;
+                const shortCav = cavLabel.length > 14 ? cavLabel.substring(0, 14) : cavLabel;
+                if (sOk) {
+                  return `<div class="pill-ok" title="${s.cavidade}: OK">✅ ${shortCav}: OK</div>`;
+                } else {
+                  const shortErr = s.ocorrencia.length > 16 ? s.ocorrencia.substring(0, 16) + "..." : s.ocorrencia;
+                  return `<div class="pill-fail" title="${s.cavidade}: ${s.ocorrencia}">⚠️ ${shortCav}: ${shortErr}</div>`;
+                }
+              }).join("");
+              statusHtml = `<div class="dual-pills">${pills}</div>`;
             }
 
             tile.innerHTML = `
@@ -1939,7 +1992,7 @@
                 <span class="m-code">${m.maq}</span>
                 <span class="m-molde">Molde: ${m.molde || "-"}</span>
               </div>
-              <span class="m-status" title="${falhasSys.map(f => f.cavidade + ': ' + f.ocorrencia).join(' | ') || 'OK'}">${labelStatus}</span>
+              ${statusHtml}
             `;
             grid.appendChild(tile);
           });
@@ -1983,6 +2036,19 @@
       }
     }
 
+    function alternarDualTabela(idx, ativar) {
+      maquinas[idx].dual = ativar;
+      if (ativar) {
+        if (!maquinas[idx].sistemas[0].cavidade || maquinas[idx].sistemas[0].cavidade === "Sistema 1 (Principal)") {
+          maquinas[idx].sistemas[0].cavidade = "Cavidade Dir.";
+        }
+        if (!maquinas[idx].sistemas[1].cavidade || maquinas[idx].sistemas[1].cavidade === "Sistema 2 (Cavidade 2)") {
+          maquinas[idx].sistemas[1].cavidade = "Cavidade Esq.";
+        }
+      }
+      renderizarTudo();
+    }
+
     function renderizarTabela() {
       const tbody = document.getElementById("tabelaBody");
       tbody.innerHTML = "";
@@ -1994,15 +2060,30 @@
           const tr = document.createElement("tr");
           if (!isOK) tr.className = "row-issue";
 
+          const dualCell = sIdx === 0
+            ? (m.dual
+                ? `<button class="btn btn-sec" style="padding:4px 8px; font-size:0.74rem; border-color:var(--warn); color:var(--warn);" onclick="alternarDualTabela(${idx}, false)" title="Remover 2ª cavidade">✖ Remover 2ª</button>`
+                : `<button class="btn btn-sec" style="padding:4px 8px; font-size:0.74rem; border-color:var(--purple); color:#c4b5fd;" onclick="alternarDualTabela(${idx}, true)" title="Adicionar 2ª cavidade nesta máquina">+ 2ª Cavidade</button>`)
+            : `<span style="font-size:0.74rem; color:#c4b5fd; font-weight:700;">↳ Cavidade 2</span>`;
+
+          const cavInput = m.dual
+            ? `<input type="text" value="${s.cavidade}" style="width:125px; padding:5px 8px; font-size:0.82rem;" onchange="maquinas[${idx}].sistemas[${sIdx}].cavidade = this.value.trim(); renderizarMapa();">`
+            : `<span style="font-size:0.78rem; color:var(--muted);">Único</span>`;
+
+          const moldeCell = sIdx === 0
+            ? `<input type="text" value="${m.molde}" list="moldesDatalist" style="width:82px" onchange="maquinas[${idx}].molde = this.value; renderizarMapa();">`
+            : `<span style="font-size:0.78rem; color:var(--muted);">${m.molde || "-"}</span>`;
+
           tr.innerHTML = `
             <td>${m.area}</td>
             <td><strong>${m.maq}</strong> ${m.dual ? '<span style="font-size:0.7rem; background:var(--purple); color:#fff; padding:1px 5px; border-radius:4px;">2x</span>' : ''}</td>
-            <td style="font-size:0.78rem; color:var(--muted);">${m.dual ? s.cavidade : 'Único'}</td>
-            <td><input type="text" value="${m.molde}" list="moldesDatalist" style="width:85px" onchange="maquinas[${idx}].molde = this.value; renderizarMapa();"></td>
-            <td><input type="text" value="${s.matricula}" list="matriculasDatalist" style="width:85px" oninput="aoDigitarMatriculaTabela(${idx}, ${sIdx}, this.value)" onchange="aoDigitarMatriculaTabela(${idx}, ${sIdx}, this.value)"></td>
-            <td><input type="text" id="tab-op-${idx}-${sIdx}" value="${s.operador}" list="nomesDatalist" style="width:210px" onchange="maquinas[${idx}].sistemas[${sIdx}].operador = this.value.trim().toUpperCase()"></td>
+            <td>${dualCell}</td>
+            <td>${cavInput}</td>
+            <td>${moldeCell}</td>
+            <td><input type="text" value="${s.matricula}" list="matriculasDatalist" style="width:80px" oninput="aoDigitarMatriculaTabela(${idx}, ${sIdx}, this.value)" onchange="aoDigitarMatriculaTabela(${idx}, ${sIdx}, this.value)"></td>
+            <td><input type="text" id="tab-op-${idx}-${sIdx}" value="${s.operador}" list="nomesDatalist" style="width:200px" onchange="maquinas[${idx}].sistemas[${sIdx}].operador = this.value.trim().toUpperCase()"></td>
             <td>
-              <input type="text" value="${s.ocorrencia}" list="ocorrenciasDatalist" style="width:290px" onchange="maquinas[${idx}].sistemas[${sIdx}].ocorrencia = this.value.trim().toUpperCase() || 'CONTAGEM E SISTEMA OK'; renderizarTudo();">
+              <input type="text" value="${s.ocorrencia}" list="ocorrenciasDatalist" style="width:270px" onchange="maquinas[${idx}].sistemas[${sIdx}].ocorrencia = this.value.trim().toUpperCase() || 'CONTAGEM E SISTEMA OK'; renderizarTudo();">
             </td>
             <td>
               <select onchange="maquinas[${idx}].sistemas[${sIdx}].responsavel = this.value; renderizarMapa();">
@@ -2675,6 +2756,63 @@
         mostrarToast("Salvo localmente, mas houve erro ao enviar para o Sheets.", false);
       } finally {
         btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // PRINT EM ALTA QUALIDADE (PNG 3x) PARA WHATSAPP
+    // =========================================================================
+    async function printarLayoutAltaQualidade() {
+      if (typeof html2canvas === "undefined") {
+        mostrarToast("Biblioteca de captura ainda carregando. Tente novamente em 2 segundos.", false);
+        return;
+      }
+
+      // Garante que a aba do Layout por Área esteja visível na captura
+      trocarAba("mapa");
+
+      const btn = document.getElementById("btnPrint");
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Gerando PNG HD...";
+
+      // Oculta temporariamente elementos que não precisam sair na foto (abas de navegação e botões de ação)
+      const tabsEl = document.querySelector(".tabs");
+      const btnsHeader = document.querySelectorAll("header .controls button");
+      tabsEl.style.display = "none";
+      btnsHeader.forEach(b => b.style.visibility = "hidden");
+
+      try {
+        const target = document.getElementById("captureArea");
+        const bgColor = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#0b1120";
+
+        const canvas = await html2canvas(target, {
+          scale: 3, // Alta resolução (3x) para não perder nitidez na compressão do WhatsApp
+          useCORS: true,
+          backgroundColor: bgColor,
+          logging: false
+        });
+
+        const data = document.getElementById("dataChecklist").value || "data";
+        const turno = (document.getElementById("turnoChecklist").value || "turno").replace("°", "T");
+
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `ContaCerta_Layout_${data}_${turno}_HD.png`;
+          a.click();
+          URL.revokeObjectURL(url);
+          mostrarToast("📸 Imagem PNG em Alta Qualidade gerada para WhatsApp!", true);
+        }, "image/png", 1.0);
+
+      } catch (err) {
+        mostrarToast("Erro ao gerar imagem do layout.", false);
+      } finally {
+        tabsEl.style.display = "flex";
+        btnsHeader.forEach(b => b.style.visibility = "visible");
+        btn.disabled = false;
+        btn.textContent = origText;
       }
     }
 
