@@ -1813,12 +1813,10 @@
       const regs = coletarRegistros();
       const data = document.getElementById("dataChecklist").value;
       const turno = document.getElementById("turnoChecklist").value;
-      const header = "MOLDE;MÁQUINA;OPERADOR;MATRÍCULA;OCORRÊNCIAS;RESPONSÁVEL;DATA;TURNO;ÁREA
-";
+      const header = "MOLDE;MÁQUINA;OPERADOR;MATRÍCULA;OCORRÊNCIAS;RESPONSÁVEL;DATA;TURNO;ÁREA\n";
       const rows = regs.map(r =>
         `${r.molde};${r.maquina};${r.operador};${r.matricula};${r.ocorrencia};${r.responsavel};${r.data};${r.turno};${r.area}`
-      ).join("
-");
+      ).join("\n");
       const blob = new Blob(["﻿" + header + rows], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
