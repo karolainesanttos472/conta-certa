@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conta Certa — Controle Diário de Ocorrências & Dashboard BI</title>
+  <title>Conta Certa | Controle Diário de Ocorrências & Dashboard BI</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
@@ -509,11 +509,91 @@
     @media (max-width: 600px) {
       .charts-grid { grid-template-columns: 1fr; }
     }
+
+    /* Tela de Login & Controle de Acesso */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--tuti-green-bright);
+      border-radius: 14px;
+      padding: 28px 30px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .login-logo {
+      background: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 70px;
+      margin-bottom: 4px;
+    }
+    .login-logo img { height: 50px; width: auto; object-fit: contain; }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .role-admin { color: var(--accent-text); border-color: rgba(132, 204, 22, 0.4); }
+    .role-viewer { color: var(--blue); border-color: rgba(59, 130, 246, 0.4); }
+
+    /* Modo Somente Leitura para Visualizador */
+    body.viewer-mode .admin-only { display: none !important; }
+    body.viewer-mode .m-tile,
+    body.viewer-mode .issue-item { cursor: default !important; }
+    body.viewer-mode .m-tile:hover { transform: none !important; box-shadow: none !important; }
+
   </style>
 </head>
 <body>
 
   <div id="toast"></div>
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginOverlay" class="login-overlay">
+    <form class="login-card" onsubmit="realizarLogin(event)">
+      <div class="login-logo" id="loginLogoBox">
+        <img src="logo.png" alt="Logo Tutiplast" onerror="document.getElementById('loginLogoBox').style.display='none'">
+      </div>
+      <div style="text-align:center;">
+        <h2 style="font-size:1.25rem; font-weight:800;">Conta Certa</h2>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:2px;">Acesso ao Controle Diário de Ocorrências</p>
+      </div>
+      <div class="field">
+        <label for="loginUser">Usuário</label>
+        <input type="text" id="loginUser" placeholder="admin ou visualizador" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="loginPass">Senha</label>
+        <input type="password" id="loginPass" placeholder="Digite sua senha" required autocomplete="current-password">
+      </div>
+      <div id="loginErro" style="display:none; color:var(--warn); font-size:0.82rem; font-weight:600; text-align:center;"></div>
+      <button type="submit" class="btn" id="btnLoginSubmit" style="width:100%; padding:11px; font-size:0.95rem;">Entrar</button>
+    </form>
+  </div>
+
 
   <div id="captureArea" style="padding: 8px; border-radius: 14px; background: var(--bg);">
   <header>
@@ -522,8 +602,7 @@
         <img src="logo.png" alt="Logo" onerror="document.getElementById('logoContainer').style.display='none'">
       </div>
       <div class="brand">
-        <h1>Conta Certa — Controle Diário de Ocorrências <span class="tag" id="headerBadge">20 Máquinas Visíveis • 68 Cadastradas</span></h1>
-        <p>Monitoramento diário, suporte a 2 cavidades/operadores e Dashboard BI de ocorrências</p>
+        <h1>Conta Certa | Controle Diário de Ocorrências <span class="tag" id="headerBadge">20 Máquinas Visíveis • 68 Cadastradas</span></h1>
       </div>
     </div>
     <div class="controls">
@@ -541,9 +620,11 @@
       </div>
       <button class="btn btn-sec" id="btnSync" onclick="sincronizarComSheets(true)" title="Busca todos os registros salvos no Google Sheets para sincronizar entre dispositivos">🔄 Sincronizar Nuvem</button>
       <button class="btn btn-sec" onclick="carregarTurnoSalvo()" title="Carrega o registro salvo para a data e turno selecionados">📂 Carregar Turno</button>
-      <button class="btn btn-sec" onclick="resetarVisiveisOK()">Marcar Visíveis OK</button>
+      <button class="btn btn-sec admin-only" onclick="resetarVisiveisOK()">Marcar Visíveis OK</button>
       <button class="btn btn-sec" id="btnTema" onclick="alternarTema()" title="Alternar entre modo claro e escuro">☀️ Modo Claro</button>
       <button class="btn" id="btnPrint" onclick="printarLayoutAltaQualidade()" title="Gerar imagem PNG em alta resolução para WhatsApp">📸 Printar Layout (PNG)</button>
+      <span id="userRoleBadge" class="role-badge role-admin">👤 Admin</span>
+      <button class="btn btn-sec" onclick="sairLogin()" title="Sair da sessão">Sair</button>
     </div>
   </header>
 
@@ -573,8 +654,8 @@
   <div class="tabs">
     <button class="tab-btn active" id="tabMapaBtn" onclick="trocarAba('mapa')">🗺️ Layout por Área (Áreas 01 a 05)</button>
     <button class="tab-btn" id="tabDashBtn" onclick="trocarAba('dash')">📊 Dashboards de Ocorrências (BI)</button>
-    <button class="tab-btn" id="tabListaBtn" onclick="trocarAba('lista')">📋 Lista Rápida (Edição em Lote)</button>
-    <button class="tab-btn" id="tabConfigBtn" onclick="trocarAba('config')">⚙️ Selecionar Máquinas no Layout (68)</button>
+    <button class="tab-btn admin-only" id="tabListaBtn" onclick="trocarAba('lista')">📋 Lista Rápida (Edição em Lote)</button>
+    <button class="tab-btn admin-only" id="tabConfigBtn" onclick="trocarAba('config')">⚙️ Selecionar Máquinas no Layout (68)</button>
     <button class="tab-btn" id="tabHistBtn" onclick="trocarAba('hist')">🗂️ Histórico de Turnos Salvos</button>
   </div>
 
@@ -665,8 +746,8 @@
         <div class="chart-wrap"><canvas id="chartMaquinas"></canvas></div>
       </div>
       <div class="chart-card">
-        <h3><span>⚠️ Ocorrências por Motivo / Causa Raiz</span></h3>
-        <div class="chart-wrap"><canvas id="chartMotivos"></canvas></div>
+        <h3><span>⚠️ Ranking de Problemas Ocorridos</span></h3>
+        <div id="listaMotivosRanking" style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; padding-right:4px;"></div>
       </div>
       <div class="chart-card">
         <h3><span>📈 Evolução Diária de Ocorrências Negativas</span></h3>
@@ -746,7 +827,7 @@
       <p style="color:var(--muted); font-size:0.9rem;">Consulte ou restaure qualquer turno salvo anteriormente:</p>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-sec" onclick="exportarBackupJSON()">Exportar Backup (.json)</button>
-        <label class="btn btn-sec" style="cursor:pointer;">
+        <label class="btn btn-sec admin-only" style="cursor:pointer;">
           Importar Backup (.json)
           <input type="file" accept=".json" style="display:none;" onchange="importarBackupJSON(event)">
         </label>
@@ -759,7 +840,7 @@
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <h3>
-        <span id="modalTitulo">Injetora 550/03 — Área 02</span>
+        <span id="modalTitulo">Injetora 550/03 - Área 02</span>
         <span style="font-size:0.78rem; color:var(--muted);">Mesmo Molde • 1 ou 2 Cavidades</span>
       </h3>
 
@@ -891,9 +972,9 @@
     <div class="footer-inner">
       <span id="footerMsg" style="font-size:0.86rem; color:var(--muted);">Clique em uma máquina para registrar 1 ou 2 sistemas/cavidades e analisar os dashboards.</span>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-blue" onclick="salvarSnapshotLocal()">💾 Salvar Consulta do Turno</button>
+        <button class="btn btn-blue admin-only" onclick="salvarSnapshotLocal()">💾 Salvar Consulta do Turno</button>
         <button class="btn btn-sec" onclick="exportarCSV()">Baixar CSV</button>
-        <button class="btn" id="btnEnviar" onclick="enviarGoogleSheets()">Enviar p/ Google Sheets</button>
+        <button class="btn admin-only" id="btnEnviar" onclick="enviarGoogleSheets()">Enviar p/ Google Sheets</button>
       </div>
     </div>
   </div>
@@ -1754,6 +1835,107 @@
     let editIndex = null;
     let chartsBI = {};
 
+
+    // =========================================================================
+    // CONTROLE DE ACESSO (ADMIN E VISUALIZADOR) INTEGRADO AO GOOGLE SHEETS
+    // =========================================================================
+    const AUTH_SESSION_KEY = "conta_certa_sessao_v1";
+    let CREDENCIAIS_NUVEM = [
+      { usuario: "admin", senha: "Tuti@2026", perfil: "admin" },
+      { usuario: "visualizador", senha: "Tuti@2026", perfil: "visualizador" }
+    ];
+    let usuarioAtualRole = "visualizador";
+
+    function aplicarPerfilAcesso(perfil, nomeUsuario) {
+      usuarioAtualRole = perfil === "admin" ? "admin" : "visualizador";
+      const isViewer = usuarioAtualRole !== "admin";
+      document.body.classList.toggle("viewer-mode", isViewer);
+
+      const badge = document.getElementById("userRoleBadge");
+      if (badge) {
+        badge.className = `role-badge ${isViewer ? "role-viewer" : "role-admin"}`;
+        badge.textContent = isViewer ? `👁️ ${nomeUsuario} (Visualizador)` : `🔑 ${nomeUsuario} (Admin)`;
+      }
+
+      const footerMsg = document.getElementById("footerMsg");
+      if (footerMsg) {
+        footerMsg.textContent = isViewer
+          ? "Modo Visualizador: consulta de layout, print em alta qualidade e dashboards liberados."
+          : "Clique em uma máquina para registrar 1 ou 2 sistemas/cavidades e analisar os dashboards.";
+      }
+
+      if (isViewer) {
+        trocarAba("mapa");
+      }
+    }
+
+    function verificarSessaoLogin() {
+      const saved = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null");
+      if (saved && saved.usuario && saved.perfil) {
+        document.getElementById("loginOverlay").style.display = "none";
+        aplicarPerfilAcesso(saved.perfil, saved.usuario);
+      } else {
+        document.getElementById("loginOverlay").style.display = "flex";
+      }
+    }
+
+    async function realizarLogin(e) {
+      e.preventDefault();
+      const userIn = document.getElementById("loginUser").value.trim().toLowerCase();
+      const passIn = document.getElementById("loginPass").value.trim();
+      const errEl = document.getElementById("loginErro");
+      const btn = document.getElementById("btnLoginSubmit");
+
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      // Tenta atualizar credenciais direto da aba ACESSOS do Google Sheets antes de validar
+      try {
+        if (!SCRIPT_URL.includes("COLE_AQUI")) {
+          const resp = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, { method: "GET", redirect: "follow" });
+          const json = await resp.json();
+          if (json && json.status === "sucesso") {
+            if (Array.isArray(json.acessos) && json.acessos.length > 0) {
+              CREDENCIAIS_NUVEM = json.acessos;
+            }
+            if (Array.isArray(json.dados)) {
+              reconstruirHistoricoDaNuvem(json.dados);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Usando credenciais locais/cache:", err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar";
+      }
+
+      const match = CREDENCIAIS_NUVEM.find(
+        c => String(c.usuario || "").trim().toLowerCase() === userIn && String(c.senha || "").trim() === passIn
+      );
+
+      if (match) {
+        const perfil = String(match.perfil || "").trim().toLowerCase() === "admin" ? "admin" : "visualizador";
+        sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ usuario: match.usuario, perfil }));
+        document.getElementById("loginOverlay").style.display = "none";
+        aplicarPerfilAcesso(perfil, match.usuario);
+        verificarCarregamentoAutomatico();
+        mostrarToast(`Bem-vindo, ${match.usuario}!`, true);
+      } else {
+        errEl.textContent = "Usuário ou senha incorretos.";
+        errEl.style.display = "block";
+      }
+    }
+
+    function sairLogin() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById("loginUser").value = "";
+      document.getElementById("loginPass").value = "";
+      document.getElementById("loginErro").style.display = "none";
+      document.getElementById("loginOverlay").style.display = "flex";
+    }
+
     function aplicarTemaSalvo() {
       const tema = localStorage.getItem(THEME_KEY) || "dark";
       const isLight = tema === "light";
@@ -1787,6 +1969,7 @@
 
     function inicializar() {
       aplicarTemaSalvo();
+      verificarSessaoLogin();
       popularDatalistsColaboradores();
       const savedVis = JSON.parse(localStorage.getItem(CONFIG_VIS_KEY) || "null");
 
@@ -2186,13 +2369,13 @@
         const card = document.createElement("div");
         card.className = "history-card";
         card.innerHTML = `
-          <h4>📅 ${dataStr.split("-").reverse().join("/")} — ${turnoStr} Turno</h4>
+          <h4>📅 ${dataStr.split("-").reverse().join("/")} - ${turnoStr} Turno</h4>
           <p style="font-size:0.84rem; color:var(--muted);">
             Sistemas: <b>${totalSys}</b> | OK: <b style="color:var(--ok)">${okSys}</b> | Falhas: <b style="color:var(--warn)">${falhasSys}</b>
           </p>
           <div style="display:flex; gap:8px; margin-top:4px;">
             <button class="btn" style="padding:6px 12px; font-size:0.8rem;" onclick="abrirDoHistorico('${dataStr}', '${turnoStr}')">Abrir Consulta</button>
-            <button class="btn btn-sec" style="padding:6px 10px; font-size:0.8rem;" onclick="excluirDoHistorico('${k}')">Excluir</button>
+            <button class="btn btn-sec admin-only" style="padding:6px 10px; font-size:0.8rem;" onclick="excluirDoHistorico('${k}')">Excluir</button>
           </div>
         `;
         container.appendChild(card);
@@ -2296,9 +2479,10 @@
     // MODAL: 1 OU 2 SISTEMAS (CAVIDADES) NA MESMA MÁQUINA
     // =========================================================================
     function abrirModal(idx) {
+      if (usuarioAtualRole !== "admin") return;
       editIndex = idx;
       const m = maquinas[idx];
-      document.getElementById("modalTitulo").textContent = `Injetora ${m.maq} — ${m.area}`;
+      document.getElementById("modalTitulo").textContent = `Injetora ${m.maq} - ${m.area}`;
       document.getElementById("modalMolde").value = m.molde;
       document.getElementById("modalDual").checked = m.dual;
       document.getElementById("modalVisible").checked = m.visible;
@@ -2590,26 +2774,35 @@
         }
       });
 
-      // 2. Motivos (Doughnut)
+      // 2. Lista / Ranking de Problemas Ocorridos (substitui gráfico de rosca)
       const motSorted = Object.entries(porMotivo).sort((a, b) => b[1] - a[1]);
-      chartsBI.motivo = new Chart(document.getElementById("chartMotivos"), {
-        type: "doughnut",
-        data: {
-          labels: motSorted.length ? motSorted.map(x => x[0].length > 34 ? x[0].substring(0, 34) + "..." : x[0]) : ["Sem falhas"],
-          datasets: [{
-            data: motSorted.length ? motSorted.map(x => x[1]) : [1],
-            backgroundColor: motSorted.length ? ["#ef4444", "#f59e0b", "#3b82f6", "#8b5cf6", "#ec4899"] : ["#10b981"],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: "bottom", labels: { color: textColor, font: { size: 11 } } }
-          }
+      const rankContainer = document.getElementById("listaMotivosRanking");
+      if (rankContainer) {
+        rankContainer.innerHTML = "";
+        if (motSorted.length === 0) {
+          rankContainer.innerHTML = `<div style="padding:20px; text-align:center; color:var(--ok); font-weight:700;">✅ Nenhuma ocorrência negativa no período selecionado.</div>`;
+        } else {
+          const totalFalhasPeriodo = motSorted.reduce((acc, item) => acc + item[1], 0);
+          motSorted.forEach(([motivo, qtd], idx) => {
+            const pct = totalFalhasPeriodo > 0 ? ((qtd / totalFalhasPeriodo) * 100).toFixed(1).replace(".", ",") : "0";
+            const row = document.createElement("div");
+            row.style.cssText = "background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--warn); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px;";
+            row.innerHTML = `
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:0.84rem; font-weight:700; color:var(--text); line-height:1.3;">${idx + 1}. ${motivo}</div>
+                <div style="width:100%; height:5px; background:rgba(148,163,184,0.2); border-radius:99px; margin-top:6px; overflow:hidden;">
+                  <div style="width:${(qtd / totalFalhasPeriodo) * 100}%; height:100%; background:var(--warn);"></div>
+                </div>
+              </div>
+              <div style="text-align:right; white-space:nowrap;">
+                <strong style="font-size:1.05rem; color:var(--warn); display:block;">${qtd}x</strong>
+                <span style="font-size:0.74rem; color:var(--muted);">${pct}%</span>
+              </div>
+            `;
+            rankContainer.appendChild(row);
+          });
         }
-      });
+      }
 
       // 3. Evolução Diária (Linha)
       const diasSorted = Object.entries(porDia).sort((a, b) => a[0].localeCompare(b[0]));
@@ -2797,9 +2990,14 @@
         });
         const json = await resp.json();
 
-        if (json && json.status === "sucesso" && Array.isArray(json.dados)) {
-          reconstruirHistoricoDaNuvem(json.dados);
+        if (json && json.status === "sucesso") {
+          if (Array.isArray(json.acessos) && json.acessos.length > 0) {
+            CREDENCIAIS_NUVEM = json.acessos;
+          }
+          if (Array.isArray(json.dados)) {
+            reconstruirHistoricoDaNuvem(json.dados);
           verificarCarregamentoAutomatico();
+          }
           if (manual) {
             mostrarToast(`☁️ Sincronizado! ${json.dados.length} registros carregados do Google Sheets.`, true);
           }
@@ -2936,7 +3134,7 @@
 
       // Oculta temporariamente elementos que não precisam sair na foto (abas de navegação e botões de ação)
       const tabsEl = document.querySelector(".tabs");
-      const btnsHeader = document.querySelectorAll("header .controls button");
+      const btnsHeader = document.querySelectorAll("header .controls button, header .controls .role-badge");
       tabsEl.style.display = "none";
       btnsHeader.forEach(b => b.style.visibility = "hidden");
 
