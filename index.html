@@ -2772,7 +2772,9 @@
       }
     }
 
+    let isSyncing = false;
     async function sincronizarComSheets(manual = false) {
+      if (isSyncing) return;
       if (SCRIPT_URL.includes("COLE_AQUI")) {
         if (manual) {
           mostrarToast("Configure a variável SCRIPT_URL no index.html para sincronizar com o Google Sheets.", false);
@@ -2787,6 +2789,7 @@
         btn.textContent = "⏳ Sincronizando...";
       }
 
+      isSyncing = true;
       try {
         const resp = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, {
           method: "GET",
@@ -2809,6 +2812,7 @@
           mostrarToast("Não foi possível ler do Sheets. Verifique se o Code.gs foi reimplantado como Nova Versão.", false);
         }
       } finally {
+        isSyncing = false;
         if (btn) {
           btn.disabled = false;
           btn.textContent = origText;
@@ -2850,13 +2854,33 @@
         }
 
         const cavRaw = String(r.cavidade || "ÚNICO").trim();
-        agrupado[key][maq].sistemas.push({
-          cavidade: cavRaw === "ÚNICO" ? "Sistema 1 (Principal)" : cavRaw,
+        const cavNome = cavRaw === "ÚNICO" ? "Sistema 1 (Principal)" : cavRaw;
+        const sysObj = {
+          cavidade: cavNome,
           operador: String(r.operador || "").trim().toUpperCase(),
           matricula: String(r.matricula || "").trim(),
           ocorrencia: String(r.ocorrencia || "CONTAGEM E SISTEMA OK").trim(),
           responsavel: String(r.responsavel || "PRODUÇÃO").trim()
-        });
+        };
+
+        if (cavRaw === "ÚNICO") {
+          // Máquina de cavidade única: nunca vira 2x mesmo se houver linhas repetidas no Sheets
+          agrupado[key][maq].sistemas = [sysObj];
+        } else {
+          // Máquina com 2 cavidades: evita duplicata idêntica e mantém no máximo 2 sistemas
+          const isExactDup = agrupado[key][maq].sistemas.some(
+            x => x.cavidade === sysObj.cavidade && x.operador === sysObj.operador && x.ocorrencia === sysObj.ocorrencia
+          );
+          if (!isExactDup) {
+            if (agrupado[key][maq].sistemas.length < 2) {
+              agrupado[key][maq].sistemas.push(sysObj);
+            } else {
+              // Se já houver 2 (ex: reenvio antigo), atualiza o par mais recente
+              agrupado[key][maq].sistemas.shift();
+              agrupado[key][maq].sistemas.push(sysObj);
+            }
+          }
+        }
       });
 
       // Converte cada grupo no formato exato de snapshot do sistema
