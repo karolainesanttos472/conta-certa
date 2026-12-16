@@ -539,6 +539,7 @@
           <option value="3°">3° Turno</option>
         </select>
       </div>
+      <button class="btn btn-sec" id="btnSync" onclick="sincronizarComSheets(true)" title="Busca todos os registros salvos no Google Sheets para sincronizar entre dispositivos">🔄 Sincronizar Nuvem</button>
       <button class="btn btn-sec" onclick="carregarTurnoSalvo()" title="Carrega o registro salvo para a data e turno selecionados">📂 Carregar Turno</button>
       <button class="btn btn-sec" onclick="resetarVisiveisOK()">Marcar Visíveis OK</button>
       <button class="btn btn-sec" id="btnTema" onclick="alternarTema()" title="Alternar entre modo claro e escuro">☀️ Modo Claro</button>
@@ -1817,6 +1818,7 @@
       document.getElementById("dashDataIni").value = hoje;
       document.getElementById("dashDataFim").value = hoje;
       verificarCarregamentoAutomatico();
+      sincronizarComSheets(false);
     }
 
     function chaveTurnoAtual() {
@@ -1842,6 +1844,7 @@
 
     function mudarTurno() {
       verificarCarregamentoAutomatico();
+      sincronizarComSheets(false);
     }
 
     function aplicarDefaultsTurno() {
@@ -2744,19 +2747,150 @@
       }
       const btn = document.getElementById("btnEnviar");
       btn.disabled = true;
+      const origText = btn.textContent;
+      btn.textContent = "⏳ Enviando...";
       try {
         await fetch(SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ registros: regs })
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            acao: "salvar_turno",
+            data: document.getElementById("dataChecklist").value,
+            turno: document.getElementById("turnoChecklist").value,
+            registros: regs
+          })
         });
-        mostrarToast(`✅ ${regs.length} registros salvos e enviados para o Google Sheets!`, true);
+        mostrarToast(`✅ ${regs.length} registros enviados e sincronizados com o Google Sheets!`, true);
+        document.getElementById("kpiStatusSalvo").textContent = "☁️ Sincronizado com Google Sheets";
+        document.getElementById("kpiStatusSalvo").style.color = "var(--ok)";
       } catch (e) {
         mostrarToast("Salvo localmente, mas houve erro ao enviar para o Sheets.", false);
       } finally {
         btn.disabled = false;
+        btn.textContent = origText;
       }
+    }
+
+    async function sincronizarComSheets(manual = false) {
+      if (SCRIPT_URL.includes("COLE_AQUI")) {
+        if (manual) {
+          mostrarToast("Configure a variável SCRIPT_URL no index.html para sincronizar com o Google Sheets.", false);
+        }
+        return;
+      }
+
+      const btn = document.getElementById("btnSync");
+      const origText = btn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Sincronizando...";
+      }
+
+      try {
+        const resp = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const json = await resp.json();
+
+        if (json && json.status === "sucesso" && Array.isArray(json.dados)) {
+          reconstruirHistoricoDaNuvem(json.dados);
+          verificarCarregamentoAutomatico();
+          if (manual) {
+            mostrarToast(`☁️ Sincronizado! ${json.dados.length} registros carregados do Google Sheets.`, true);
+          }
+        } else if (manual) {
+          mostrarToast("Nuvem conectada, mas nenhum registro encontrado na planilha.", false);
+        }
+      } catch (err) {
+        console.error("Erro na sincronização GET:", err);
+        if (manual) {
+          mostrarToast("Não foi possível ler do Sheets. Verifique se o Code.gs foi reimplantado como Nova Versão.", false);
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+    }
+
+    function normalizarDataSheets(rawData) {
+      const s = String(rawData || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      // Converte DD/MM/YYYY para YYYY-MM-DD
+      const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return s;
+    }
+
+    function reconstruirHistoricoDaNuvem(linhas) {
+      if (!linhas || linhas.length === 0) return;
+
+      const hist = getHistorico();
+      // Agrupa linhas da planilha por DATA_TURNO -> MAQUINA
+      const agrupado = {};
+
+      linhas.forEach(r => {
+        const dataIso = normalizarDataSheets(r.data);
+        const turno = String(r.turno || "").trim();
+        const maq = String(r.maquina || "").trim();
+        if (!dataIso || !turno || !maq) return;
+
+        const key = `${dataIso}_${turno}`;
+        if (!agrupado[key]) agrupado[key] = {};
+        if (!agrupado[key][maq]) {
+          agrupado[key][maq] = {
+            visible: true,
+            molde: String(r.molde || "").trim(),
+            dual: false,
+            sistemas: []
+          };
+        }
+
+        const cavRaw = String(r.cavidade || "ÚNICO").trim();
+        agrupado[key][maq].sistemas.push({
+          cavidade: cavRaw === "ÚNICO" ? "Sistema 1 (Principal)" : cavRaw,
+          operador: String(r.operador || "").trim().toUpperCase(),
+          matricula: String(r.matricula || "").trim(),
+          ocorrencia: String(r.ocorrencia || "CONTAGEM E SISTEMA OK").trim(),
+          responsavel: String(r.responsavel || "PRODUÇÃO").trim()
+        });
+      });
+
+      // Converte cada grupo no formato exato de snapshot do sistema
+      Object.entries(agrupado).forEach(([key, maqsMap]) => {
+        const snap = {};
+        // Baseia-se nas 68 máquinas cadastradas para manter estrutura completa
+        maquinas.forEach(m => {
+          if (maqsMap[m.maq]) {
+            const entry = maqsMap[m.maq];
+            const isDual = entry.sistemas.length >= 2;
+            const sys1 = entry.sistemas[0] || { cavidade: "Sistema 1 (Principal)", operador: "", matricula: "", ocorrencia: "CONTAGEM E SISTEMA OK", responsavel: "PRODUÇÃO" };
+            const sys2 = entry.sistemas[1] || { cavidade: "Sistema 2 (Cavidade 2)", operador: "", matricula: "", ocorrencia: "CONTAGEM E SISTEMA OK", responsavel: "PRODUÇÃO" };
+            snap[m.maq] = {
+              visible: true,
+              molde: entry.molde,
+              dual: isDual,
+              sistemas: [sys1, sys2]
+            };
+          } else {
+            snap[m.maq] = {
+              visible: false,
+              molde: m.molde || "",
+              dual: false,
+              sistemas: [
+                { cavidade: "Sistema 1 (Principal)", operador: "", matricula: "", ocorrencia: "CONTAGEM E SISTEMA OK", responsavel: "PRODUÇÃO" },
+                { cavidade: "Sistema 2 (Cavidade 2)", operador: "", matricula: "", ocorrencia: "CONTAGEM E SISTEMA OK", responsavel: "PRODUÇÃO" }
+              ]
+            };
+          }
+        });
+        hist[key] = snap;
+      });
+
+      salvarHistoricoObj(hist);
     }
 
     // =========================================================================
